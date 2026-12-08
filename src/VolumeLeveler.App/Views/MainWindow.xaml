@@ -1,0 +1,450 @@
+<Window x:Class="VolumeLeveler.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:VolumeLeveler.ViewModels"
+        xmlns:controls="clr-namespace:VolumeLeveler.Controls"
+        xmlns:svc="clr-namespace:VolumeLeveler.Services"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
+        Title="Volume Leveler"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Width="560" Height="740" MinWidth="440" MinHeight="420"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Brush.Background}"
+        Foreground="{DynamicResource Brush.Text}"
+        FontFamily="{StaticResource Font.Text}"
+        FontSize="{StaticResource FontSize.Body}"
+        UseLayoutRounding="True">
+
+    <Window.Resources>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="16,12" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock" BasedOn="{StaticResource Text.Secondary}">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="TextTrimming" Value="None" />
+        </Style>
+        <Style x:Key="Label" TargetType="TextBlock" BasedOn="{StaticResource Text.Base}">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="TextTrimming" Value="None" />
+        </Style>
+        <Style x:Key="Section" TargetType="TextBlock" BasedOn="{StaticResource Text.Header}">
+            <Setter Property="Margin" Value="2,14,0,8" />
+        </Style>
+        <Style x:Key="Value" TargetType="TextBlock" BasedOn="{StaticResource Text.Base}">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+        </Style>
+        <Style x:Key="SettingRow" TargetType="Grid">
+            <Setter Property="Margin" Value="0,0,0,14" />
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="18,14,18,10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Image Source="pack://application:,,,/Assets/app.ico" Width="28" Height="28" VerticalAlignment="Center"
+                   RenderOptions.BitmapScalingMode="HighQuality" />
+            <TextBlock Grid.Column="1" Style="{StaticResource Text.Header}" FontFamily="{StaticResource Font.Display}"
+                       Text="Volume Leveler" FontSize="20" VerticalAlignment="Center" Margin="10,0,12,0" />
+            <CheckBox Grid.Column="2" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Margin="0,0,10,0"
+                      IsChecked="{Binding LevelingEnabled}"
+                      AutomationProperties.Name="{svc:Tr Main_AutoLeveling}"
+                      ToolTip="{svc:Tr Main_AutoLevelingTip}">
+                <TextBlock Style="{StaticResource Text.Base}" Text="{svc:Tr Main_AutoLeveling}" />
+            </CheckBox>
+            <ToggleButton Grid.Column="3" Style="{StaticResource ToggleButton.Icon}" Content="&#xE713;"
+                          IsChecked="{Binding IsSettingsOpen}"
+                          AutomationProperties.Name="{svc:Tr Main_Settings}" ToolTip="{svc:Tr Main_Settings}" />
+        </Grid>
+
+        <!-- Device picker -->
+        <Grid Grid.Row="1" Margin="0,14,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE7F5;" Foreground="{DynamicResource Brush.TextSecondary}" Margin="2,0,12,0" />
+            <ComboBox Grid.Column="1" Style="{StaticResource ComboBox.Flat}" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}"
+                      AutomationProperties.Name="{svc:Tr Main_OutputDevice}"
+                      ToolTip="{svc:Tr Main_OutputDeviceTip}" />
+        </Grid>
+
+        <!-- Notice banner -->
+        <Border Grid.Row="2" CornerRadius="6" Padding="12,8" Margin="0,0,0,8"
+                Background="{DynamicResource Brush.Notice}"
+                Visibility="{Binding ErrorText, Converter={StaticResource NotEmptyToVisibility}}">
+            <TextBlock Style="{StaticResource Label}" Text="{Binding ErrorText}" Foreground="{DynamicResource Brush.NoticeText}"
+                       AutomationProperties.LiveSetting="Polite" />
+        </Border>
+
+        <!-- Mixer -->
+        <Grid Grid.Row="3" Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,6,0">
+                <ItemsControl ItemsSource="{Binding Apps}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:AppItemViewModel}">
+                            <Border Style="{StaticResource Card}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="44" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Icon -->
+                                    <Grid Grid.RowSpan="2" Width="32" Height="32" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                        <Image Source="{Binding Icon}" Width="32" Height="32"
+                                               RenderOptions.BitmapScalingMode="HighQuality"
+                                               Visibility="{Binding HasIcon, Converter={StaticResource BoolToVis}}" />
+                                        <TextBlock Style="{StaticResource Text.Icon}" Text="{Binding Glyph}" FontSize="24"
+                                                   Foreground="{DynamicResource Brush.TextSecondary}"
+                                                   Visibility="{Binding HasIcon, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                                    </Grid>
+
+                                    <!-- Name + chip -->
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
+                                        <TextBlock Style="{StaticResource Text.Header}" Text="{Binding DisplayName}"
+                                                   MaxWidth="280" ToolTip="{Binding Key}" />
+                                        <Border CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                Background="{DynamicResource Brush.Hover}"
+                                                Visibility="{Binding IsVoiceChat, Converter={StaticResource BoolToVis}}"
+                                                ToolTip="{svc:Tr App_VoiceTip}">
+                                            <TextBlock Style="{StaticResource Text.Secondary}" FontSize="11" Text="{svc:Tr App_Voice}" />
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Grid.Row="1" Style="{StaticResource Text.Secondary}" Text="{Binding Subtitle}" />
+
+                                    <!-- Gain badge -->
+                                    <TextBlock Grid.Column="2" Grid.RowSpan="2" Style="{StaticResource Value}" Text="{Binding GainText}" FontSize="13"
+                                               Margin="8,0,2,0" Foreground="{DynamicResource Brush.TextSecondary}"
+                                               ToolTip="{Binding GainToolTip}" />
+
+                                    <!-- Meter -->
+                                    <controls:LevelMeter Grid.Row="2" Grid.ColumnSpan="3" Height="6" Margin="0,10,0,4"
+                                                         Value="{Binding MeterLevel}" InputValue="{Binding InputMeterLevel}"
+                                                         BarBrush="{DynamicResource Brush.Accent}"
+                                                         InputBrush="{DynamicResource Brush.MeterInput}"
+                                                         TrackBrush="{DynamicResource Brush.MeterTrack}"
+                                                         Opacity="{Binding IsActive, Converter={StaticResource ActiveToOpacity}}"
+                                                         ToolTip="{svc:Tr App_MeterTip}" />
+
+                                    <!-- Controls -->
+                                    <Grid Grid.Row="3" Grid.ColumnSpan="3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="48" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button Content="{Binding MuteGlyph}" Margin="-6,0,6,0"
+                                                Command="{Binding ToggleMuteCommand}" ToolTip="{Binding MuteToolTip}"
+                                                AutomationProperties.Name="{Binding MuteToolTip}">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource Button.Icon}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource Brush.Muted}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+                                        <Slider Grid.Column="1" Style="{StaticResource Slider.Volume}" VerticalAlignment="Center"
+                                                Value="{Binding VolumePercent}" IsSnapToTickEnabled="True" TickFrequency="1"
+                                                AutomationProperties.Name="{Binding VolumeName}"
+                                                ToolTip="{svc:Tr App_VolumeTip}" />
+                                        <TextBlock Grid.Column="2" Style="{StaticResource Value}" Text="{Binding VolumeText}" />
+                                        <CheckBox Grid.Column="3" Style="{StaticResource ToggleSwitch}" Margin="16,0,0,0" VerticalAlignment="Center"
+                                                  IsChecked="{Binding LevelingEnabled}" ToolTip="{svc:Tr App_LevelTip}"
+                                                  AutomationProperties.Name="{svc:Tr App_LevelTip}">
+                                            <TextBlock Style="{StaticResource Text.Secondary}" Text="{svc:Tr App_Level}" />
+                                        </CheckBox>
+                                        <ToggleButton Grid.Column="4" Style="{StaticResource ToggleButton.Icon}" Content="&#xE712;" Margin="6,0,-6,0"
+                                                      IsChecked="{Binding IsExpanded}"
+                                                      ToolTip="{svc:Tr App_MoreOptions}" AutomationProperties.Name="{svc:Tr App_MoreOptions}" />
+                                    </Grid>
+
+                                    <!-- Options -->
+                                    <StackPanel Grid.Row="4" Grid.ColumnSpan="3" Margin="0,12,0,0"
+                                                Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}">
+                                        <Border Height="1" Background="{DynamicResource Brush.Separator}" Margin="0,0,0,12" />
+                                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsVoiceChat}" Margin="0,0,0,12">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource Label}" Text="{svc:Tr App_VoiceMode}" />
+                                                <TextBlock Style="{StaticResource Hint}" Text="{svc:Tr App_VoiceModeHint}" />
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding UseCustomTarget}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource Label}" Text="{svc:Tr App_CustomTarget}" />
+                                                <TextBlock Style="{StaticResource Hint}" Text="{svc:Tr App_CustomTargetHint}" />
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <Grid Margin="0,6,0,0" Visibility="{Binding UseCustomTarget, Converter={StaticResource BoolToVis}}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="60" />
+                                            </Grid.ColumnDefinitions>
+                                            <Slider Style="{StaticResource Slider.Volume}" VerticalAlignment="Center"
+                                                    Minimum="{Binding DataContext.MinTargetDb, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    Maximum="{Binding DataContext.MaxTargetDb, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    IsSnapToTickEnabled="True" TickFrequency="1"
+                                                    Value="{Binding CustomTargetDb}"
+                                                    AutomationProperties.Name="{svc:Tr App_CustomTargetName}" />
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding CustomTargetText}" />
+                                        </Grid>
+                                        <Button Style="{StaticResource Button.Standard}" Content="{svc:Tr App_Exclude}" HorizontalAlignment="Left" Margin="0,12,0,0"
+                                                Command="{Binding ExcludeCommand}" ToolTip="{svc:Tr App_ExcludeTip}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- Empty state -->
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24"
+                        Visibility="{Binding HasApps, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE767;" FontSize="40" Foreground="{DynamicResource Brush.TextSecondary}" />
+                <TextBlock Style="{StaticResource Label}" Text="{svc:Tr Empty_Title}" FontSize="15" Margin="0,12,0,4" TextAlignment="Center" />
+                <TextBlock Style="{StaticResource Hint}" TextAlignment="Center" MaxWidth="320" Text="{svc:Tr Empty_Text}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Settings -->
+        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,6,0"
+                      x:Name="SettingsPage"
+                      Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolToVis}}">
+            <StackPanel>
+                <!-- Support: first thing in Settings, so it can be found -->
+                <Border Style="{StaticResource Card}" BorderBrush="{DynamicResource Brush.Accent}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource Text.Icon}" Text="&#xEB51;" FontSize="20" Margin="0,0,14,0"
+                                   Foreground="{DynamicResource Brush.Accent}" />
+                        <TextBlock Grid.Column="1" Style="{StaticResource Label}" VerticalAlignment="Center" Text="{svc:Tr About_SupportText}" />
+                        <Button Grid.Column="2" Style="{StaticResource Button.Standard}" VerticalAlignment="Center" Margin="14,0,0,0"
+                                Click="OnSupport" ToolTip="ko-fi.com/kindtools" Content="{svc:Tr About_SupportButton}" />
+                    </Grid>
+                </Border>
+
+                <TextBlock Style="{StaticResource Section}" Text="{svc:Tr Settings_Leveling}" />
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Grid Style="{StaticResource SettingRow}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="140" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="60" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Style="{StaticResource Label}" Text="{svc:Tr Settings_Target}" VerticalAlignment="Center" />
+                            <Slider Grid.Column="1" Style="{StaticResource Slider.Volume}" Minimum="{Binding MinTargetDb}" Maximum="{Binding MaxTargetDb}"
+                                    Value="{Binding TargetDb}" IsSnapToTickEnabled="True" TickFrequency="1"
+                                    VerticalAlignment="Center" Margin="8,0" AutomationProperties.Name="{svc:Tr Settings_Target}" />
+                            <TextBlock Grid.Column="2" Style="{StaticResource Value}" Text="{Binding TargetText}" />
+                            <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource Hint}" Margin="0,4,0,0" Text="{svc:Tr Settings_TargetHint}" />
+                        </Grid>
+                        <Grid Style="{StaticResource SettingRow}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="140" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="60" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Style="{StaticResource Label}" Text="{svc:Tr Settings_MaxBoost}" VerticalAlignment="Center" />
+                            <Slider Grid.Column="1" Style="{StaticResource Slider.Volume}" Minimum="0" Maximum="{Binding MaxBoostLimitDb}"
+                                    Value="{Binding MaxBoostDb}" IsSnapToTickEnabled="True" TickFrequency="1"
+                                    VerticalAlignment="Center" Margin="8,0" AutomationProperties.Name="{svc:Tr Settings_MaxBoost}" />
+                            <TextBlock Grid.Column="2" Style="{StaticResource Value}" Text="{Binding MaxBoostText}" />
+                            <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource Hint}" Margin="0,4,0,0" Text="{svc:Tr Settings_MaxBoostHint}" />
+                        </Grid>
+                        <Grid Style="{StaticResource SettingRow}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="140" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="60" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Style="{StaticResource Label}" Text="{svc:Tr Settings_MaxCut}" VerticalAlignment="Center" />
+                            <Slider Grid.Column="1" Style="{StaticResource Slider.Volume}" Minimum="0" Maximum="{Binding MaxCutLimitDb}"
+                                    Value="{Binding MaxCutDb}" IsSnapToTickEnabled="True" TickFrequency="1"
+                                    VerticalAlignment="Center" Margin="8,0" AutomationProperties.Name="{svc:Tr Settings_MaxCut}" />
+                            <TextBlock Grid.Column="2" Style="{StaticResource Value}" Text="{Binding MaxCutText}" />
+                            <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource Hint}" Margin="0,4,0,0" Text="{svc:Tr Settings_MaxCutHint}" />
+                        </Grid>
+                        <Grid Style="{StaticResource SettingRow}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="140" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="60" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Style="{StaticResource Label}" Text="{svc:Tr Settings_Gate}" VerticalAlignment="Center" />
+                            <Slider Grid.Column="1" Style="{StaticResource Slider.Volume}" Minimum="{Binding MinGateDb}" Maximum="{Binding MaxGateDb}"
+                                    Value="{Binding GateDb}" IsSnapToTickEnabled="True" TickFrequency="1"
+                                    VerticalAlignment="Center" Margin="8,0" AutomationProperties.Name="{svc:Tr Settings_Gate}" />
+                            <TextBlock Grid.Column="2" Style="{StaticResource Value}" Text="{Binding GateText}" />
+                            <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource Hint}" Margin="0,4,0,0" Text="{svc:Tr Settings_GateHint}" />
+                        </Grid>
+                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding LevelNewApps}">
+                            <TextBlock Style="{StaticResource Label}" Text="{svc:Tr Settings_LevelNewApps}" />
+                        </CheckBox>
+                        <Button Style="{StaticResource Button.Standard}" Content="{svc:Tr Settings_ResetLeveling}" HorizontalAlignment="Left" Margin="0,14,0,0"
+                                Command="{Binding ResetLevelerDefaultsCommand}" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Style="{StaticResource Section}" Text="{svc:Tr Settings_General}" />
+                <Border Style="{StaticResource Card}">
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartWithWindows}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Label}" Text="{svc:Tr Settings_StartWithWindows}" />
+                            <TextBlock Style="{StaticResource Hint}" Text="{svc:Tr Settings_StartWithWindowsHint}" />
+                        </StackPanel>
+                    </CheckBox>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CloseToTray}">
+                        <TextBlock Style="{StaticResource Label}" Text="{svc:Tr Settings_CloseToTray}" />
+                    </CheckBox>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Label}" Text="{svc:Tr Settings_Theme}" />
+                            <TextBlock Style="{StaticResource Hint}" Text="{svc:Tr Settings_ThemeHint}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" Style="{StaticResource ComboBox.Flat}" VerticalAlignment="Center" MinWidth="150" Margin="12,0,0,0"
+                                  ItemsSource="{Binding ThemeOptions}" SelectedValuePath="Value"
+                                  SelectedValue="{Binding Theme}" AutomationProperties.Name="{svc:Tr Settings_Theme}" />
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Label}" Text="{svc:Tr Settings_Language}" />
+                            <TextBlock Style="{StaticResource Hint}" Text="{svc:Tr Settings_LanguageHint}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" Style="{StaticResource ComboBox.Flat}" VerticalAlignment="Center" MinWidth="150" Margin="12,0,0,0"
+                                  ItemsSource="{Binding LanguageOptions}" SelectedValuePath="Value"
+                                  SelectedValue="{Binding Language}" AutomationProperties.Name="{svc:Tr Settings_Language}" />
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource Card}" Visibility="{Binding ShowUpdateSettings, Converter={StaticResource BoolToVis}}">
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CheckForUpdates}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Label}" Text="{svc:Tr Settings_CheckUpdates}" />
+                            <TextBlock Style="{StaticResource Hint}" Text="{svc:Tr Settings_CheckUpdatesHint}" />
+                        </StackPanel>
+                    </CheckBox>
+                </Border>
+
+                <TextBlock Style="{StaticResource Section}" Text="{svc:Tr Settings_Excluded}" />
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Hint}" Text="{svc:Tr Settings_NoExcluded}"
+                                   Visibility="{Binding HasExcludedApps, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                        <ItemsControl ItemsSource="{Binding ExcludedApps}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:ExcludedAppViewModel}">
+                                    <Grid Margin="0,2,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Style="{StaticResource Text.Base}" Text="{Binding Name}" />
+                                            <TextBlock Style="{StaticResource Text.Secondary}" Text="{Binding FileName}" ToolTip="{Binding Key}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Style="{StaticResource Button.Standard}" Content="{svc:Tr Settings_Include}"
+                                                Command="{Binding IncludeCommand}" CommandParameter="{Binding Key}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Style="{StaticResource Section}" Text="{svc:Tr Settings_HowItWorks}" />
+                <Border Style="{StaticResource Card}">
+                    <TextBlock Style="{StaticResource Hint}" Text="{svc:Tr Settings_HowItWorksText}" />
+                </Border>
+
+                <TextBlock Style="{StaticResource Section}" Text="{svc:Tr Settings_About}" />
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Base}" x:Name="VersionText" Text="Kindtools Volume Leveler" />
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0">
+                            <Run Text="{svc:Tr Settings_DataFolder}" /><Run Text=" " /><Run Text="{Binding DataDirectory, Mode=OneWay}" />
+                        </TextBlock>
+                        <WrapPanel Margin="-6,6,0,0">
+                            <Button Style="{StaticResource Button.Link}" Content="{svc:Tr Settings_AboutButton}" Click="OnAbout" />
+                            <Button Style="{StaticResource Button.Link}" Content="{svc:Tr Settings_OpenFolder}" Click="OnOpenDataFolder" />
+                            <Button Style="{StaticResource Button.Link}" Content="{svc:Tr Settings_OpenLog}" Click="OnOpenLog" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Status bar -->
+        <TextBlock Grid.Row="4" Style="{StaticResource Text.Secondary}" Text="{Binding StatusText}" Margin="2,8,0,0" />
+    </Grid>
+</Window>

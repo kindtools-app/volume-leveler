@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="About_CheckFailed" xml:space="preserve"><value>Impossible de joindre GitHub. Vérifiez votre connexion Internet et réessayez.</value></data>
+  <data name="About_CheckNow" xml:space="preserve"><value>Rechercher des mises à jour</value></data>
+  <data name="About_Checking" xml:space="preserve"><value>Recherche…</value></data>
+  <data name="About_Copyright" xml:space="preserve"><value>© 2026 {0}. Sous licence {1}.</value></data>
+  <data name="About_Download" xml:space="preserve"><value>Télécharger</value></data>
+  <data name="About_EditionPortable" xml:space="preserve"><value>portable</value></data>
+  <data name="About_EditionStandard" xml:space="preserve"><value>standard</value></data>
+  <data name="About_EditionStore" xml:space="preserve"><value>Microsoft Store</value></data>
+  <data name="About_License" xml:space="preserve"><value>Licence</value></data>
+  <data name="About_Privacy" xml:space="preserve"><value>Politique de confidentialité</value></data>
+  <data name="About_ReportProblem" xml:space="preserve"><value>Signaler un problème</value></data>
+  <data name="About_Skip" xml:space="preserve"><value>Ignorer cette version</value></data>
+  <data name="About_SupportButton" xml:space="preserve"><value>Soutenir sur Ko-fi</value></data>
+  <data name="About_SupportText" xml:space="preserve"><value>Volume Leveler est gratuit. S’il épargne à vos oreilles quelques mauvaises surprises, vous pouvez m’offrir un café. Cela aide l’application à continuer.</value></data>
+  <data name="About_Tagline" xml:space="preserve"><value>Toutes vos applications au même volume, automatiquement. Gratuit, sans publicité ni pistage.</value></data>
+  <data name="About_Title" xml:space="preserve"><value>À propos de Volume Leveler</value></data>
+  <data name="About_UpToDate" xml:space="preserve"><value>Vous avez la dernière version.</value></data>
+  <data name="About_UpdateAvailable" xml:space="preserve"><value>La version {0} est disponible.</value></data>
+  <data name="About_UpdatesHint" xml:space="preserve"><value>Rechercher une version plus récente sur GitHub.</value></data>
+  <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="App_CustomTarget" xml:space="preserve"><value>Cible personnalisée</value></data>
+  <data name="App_CustomTargetHint" xml:space="preserve"><value>Remplace la cible générale pour cette application, par ex. pour garder la musique un peu plus basse que la voix.</value></data>
+  <data name="App_CustomTargetName" xml:space="preserve"><value>Intensité cible personnalisée</value></data>
+  <data name="App_Exclude" xml:space="preserve"><value>Exclure de Volume Leveler</value></data>
+  <data name="App_ExcludeTip" xml:space="preserve"><value>Les applications exclues ne sont jamais modifiées. Vous pouvez les réintégrer dans les Paramètres.</value></data>
+  <data name="App_GainTip" xml:space="preserve"><value>Le nivellement joue cette application {0} dB sous votre réglage de volume.</value></data>
+  <data name="App_Holding" xml:space="preserve"><value>Stable (silence).</value></data>
+  <data name="App_Level" xml:space="preserve"><value>Niveler</value></data>
+  <data name="App_LevelTip" xml:space="preserve"><value>Niveler automatiquement cette application</value></data>
+  <data name="App_LevelingOffTip" xml:space="preserve"><value>Le nivellement automatique est désactivé pour cette application.</value></data>
+  <data name="App_MeterTip" xml:space="preserve"><value>Barre pleine : ce que vous entendez. Barre pâle : le niveau propre de l’application avant nivellement.</value></data>
+  <data name="App_MoreOptions" xml:space="preserve"><value>Plus d’options</value></data>
+  <data name="App_Mute" xml:space="preserve"><value>Couper le son</value></data>
+  <data name="App_NotPlaying" xml:space="preserve"><value>Aucune lecture : votre volume est rétabli.</value></data>
+  <data name="App_Streams" xml:space="preserve"><value>flux : {0}</value></data>
+  <data name="App_SystemSounds" xml:space="preserve"><value>Sons système</value></data>
+  <data name="App_SystemSoundsHint" xml:space="preserve"><value>Sons de notification de Windows</value></data>
+  <data name="App_Unmute" xml:space="preserve"><value>Réactiver le son</value></data>
+  <data name="App_Voice" xml:space="preserve"><value>Voix</value></data>
+  <data name="App_VoiceMode" xml:space="preserve"><value>Mode conversation</value></data>
+  <data name="App_VoiceModeHint" xml:space="preserve"><value>Nivellement plus rapide pour les appels (Teams, Discord, Zoom…) : égalise les voix fortes et faibles. Il agit sur tout le flux audio de l’application ; Windows ne sépare pas les participants.</value></data>
+  <data name="App_VoiceTip" xml:space="preserve"><value>Mode conversation : nivellement rapide pour les appels</value></data>
+  <data name="App_VolumeName" xml:space="preserve"><value>Volume : {0}</value></data>
+  <data name="App_VolumeTip" xml:space="preserve"><value>Votre volume pour cette application. Le nivellement ne la joue jamais plus fort.</value></data>
+  <data name="Audio_ErrorDeviceMissing" xml:space="preserve"><value>Le périphérique choisi n’est pas disponible. Le périphérique par défaut est utilisé.</value></data>
+  <data name="Audio_ErrorNoDevice" xml:space="preserve"><value>Aucun périphérique de sortie trouvé.</value></data>
+  <data name="Audio_ErrorRetrying" xml:space="preserve"><value>Erreur du système audio. Nouvelle tentative…</value></data>
+  <data name="Balloon_HiddenText" xml:space="preserve"><value>Il continue de niveler en arrière-plan. Pour quitter, faites un clic droit sur l’icône de la zone de notification.</value></data>
+  <data name="Balloon_HiddenTitle" xml:space="preserve"><value>Volume Leveler fonctionne toujours</value></data>
+  <data name="Balloon_UpdateText" xml:space="preserve"><value>Cliquez ici pour voir les nouveautés et la télécharger.</value></data>
+  <data name="Balloon_UpdateTitle" xml:space="preserve"><value>Volume Leveler {0} est disponible</value></data>
+  <data name="Crash_Text" xml:space="preserve"><value>Volume Leveler a rencontré un problème inattendu et va se fermer. Les volumes de vos applications ont été rétablis.</value></data>
+  <data name="Device_Default" xml:space="preserve"><value>Périphérique de sortie par défaut</value></data>
+  <data name="Device_DefaultNamed" xml:space="preserve"><value>Par défaut : {0}</value></data>
+  <data name="Device_Missing" xml:space="preserve"><value>Périphérique choisi (non connecté)</value></data>
+  <data name="Empty_Text" xml:space="preserve"><value>Lancez une lecture. Les applications apparaissent ici dès qu’elles ouvrent un flux audio.</value></data>
+  <data name="Empty_Title" xml:space="preserve"><value>Aucune application n’utilise encore ce périphérique</value></data>
+  <data name="Error_OpenFolder" xml:space="preserve"><value>Impossible d’ouvrir le dossier : {0}</value></data>
+  <data name="Error_Save" xml:space="preserve"><value>Impossible d’enregistrer les paramètres : {0}</value></data>
+  <data name="Error_Startup" xml:space="preserve"><value>Impossible de modifier le démarrage avec Windows.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Langue de Windows</value></data>
+  <data name="Main_AutoLeveling" xml:space="preserve"><value>Nivellement automatique</value></data>
+  <data name="Main_AutoLevelingTip" xml:space="preserve"><value>Active ou désactive le nivellement automatique pour toutes les applications. Le mélangeur fonctionne dans les deux cas.</value></data>
+  <data name="Main_OutputDevice" xml:space="preserve"><value>Périphérique de sortie</value></data>
+  <data name="Main_OutputDeviceTip" xml:space="preserve"><value>Le périphérique de sortie dont les applications sont affichées et nivelées</value></data>
+  <data name="Main_Settings" xml:space="preserve"><value>Paramètres</value></data>
+  <data name="Menu_About" xml:space="preserve"><value>À propos de Volume Leveler</value></data>
+  <data name="Menu_Exit" xml:space="preserve"><value>Quitter</value></data>
+  <data name="Menu_Open" xml:space="preserve"><value>Ouvrir Volume Leveler</value></data>
+  <data name="Menu_Settings" xml:space="preserve"><value>Paramètres…</value></data>
+  <data name="Menu_VolumeMixer" xml:space="preserve"><value>Mélangeur de volume de Windows</value></data>
+  <data name="Settings_About" xml:space="preserve"><value>À propos</value></data>
+  <data name="Settings_AboutButton" xml:space="preserve"><value>À propos</value></data>
+  <data name="Settings_CheckUpdates" xml:space="preserve"><value>Rechercher automatiquement les mises à jour</value></data>
+  <data name="Settings_CheckUpdatesHint" xml:space="preserve"><value>Une fois par jour, Volume Leveler demande à GitHub si une version plus récente existe. Aucune donnée sur vous ou vos applications n’est envoyée.</value></data>
+  <data name="Settings_CloseToTray" xml:space="preserve"><value>Continuer dans la zone de notification quand la fenêtre est fermée</value></data>
+  <data name="Settings_DataFolder" xml:space="preserve"><value>Dossier des paramètres :</value></data>
+  <data name="Settings_Excluded" xml:space="preserve"><value>Applications exclues</value></data>
+  <data name="Settings_Gate" xml:space="preserve"><value>Seuil de silence</value></data>
+  <data name="Settings_GateHint" xml:space="preserve"><value>Tout ce qui est plus faible compte comme du silence : le nivellement attend au lieu de monter les pauses et le bruit de fond.</value></data>
+  <data name="Settings_General" xml:space="preserve"><value>Général</value></data>
+  <data name="Settings_HowItWorks" xml:space="preserve"><value>Fonctionnement</value></data>
+  <data name="Settings_HowItWorksText" xml:space="preserve"><value>Volume Leveler observe le niveau de chaque application environ 30 fois par seconde et ajuste en douceur son volume dans le mélangeur de Windows, pour que toutes sonnent aussi fort. Il ne dépasse jamais votre curseur, attend pendant les silences et rétablit vos volumes quand il est désactivé, quand une application s’arrête et à la fermeture.</value></data>
+  <data name="Settings_Include" xml:space="preserve"><value>Réintégrer</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Langue</value></data>
+  <data name="Settings_LanguageHint" xml:space="preserve"><value>S’applique immédiatement.</value></data>
+  <data name="Settings_LevelNewApps" xml:space="preserve"><value>Niveler automatiquement les nouvelles applications</value></data>
+  <data name="Settings_Leveling" xml:space="preserve"><value>Nivellement</value></data>
+  <data name="Settings_MaxBoost" xml:space="preserve"><value>Gain max.</value></data>
+  <data name="Settings_MaxBoostHint" xml:space="preserve"><value>De combien une application faible peut être relevée par rapport aux fortes. Windows ne peut que baisser les applications : cette marge est donc gardée sous le curseur de chacune.</value></data>
+  <data name="Settings_MaxCut" xml:space="preserve"><value>Réduction max.</value></data>
+  <data name="Settings_MaxCutHint" xml:space="preserve"><value>De combien une application forte peut être baissée sous la cible.</value></data>
+  <data name="Settings_NoExcluded" xml:space="preserve"><value>Aucune application n’est exclue. Utilisez « Exclure » dans les options d’une application pour que Volume Leveler n’y touche pas.</value></data>
+  <data name="Settings_OpenFolder" xml:space="preserve"><value>Ouvrir le dossier des paramètres</value></data>
+  <data name="Settings_OpenLog" xml:space="preserve"><value>Ouvrir le journal</value></data>
+  <data name="Settings_ResetLeveling" xml:space="preserve"><value>Rétablir le nivellement par défaut</value></data>
+  <data name="Settings_StartWithWindows" xml:space="preserve"><value>Démarrer avec Windows</value></data>
+  <data name="Settings_StartWithWindowsHint" xml:space="preserve"><value>S’exécute discrètement dans la zone de notification après la connexion.</value></data>
+  <data name="Settings_Target" xml:space="preserve"><value>Intensité cible</value></data>
+  <data name="Settings_TargetHint" xml:space="preserve"><value>Chaque application nivelée est amenée vers cette intensité, mesurée sur son propre son, avant son volume.</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>Thème</value></data>
+  <data name="Settings_ThemeHint" xml:space="preserve"><value>« Système » suit le mode des applications de Windows.</value></data>
+  <data name="Startup_ByPolicy" xml:space="preserve"><value>Le démarrage est géré par une stratégie de votre organisation.</value></data>
+  <data name="Startup_DisabledByUser" xml:space="preserve"><value>Le démarrage a été désactivé dans le Gestionnaire des tâches. Réactivez-le là : Gestionnaire des tâches → Applications de démarrage → Kindtools Volume Leveler.</value></data>
+  <data name="Startup_TaskMissing" xml:space="preserve"><value>Cette copie de Volume Leveler ne peut pas démarrer avec Windows.</value></data>
+  <data name="Status_Leveling" xml:space="preserve"><value>Applications nivelées : {0} · en lecture : {1} · cible {2}</value></data>
+  <data name="Status_Off" xml:space="preserve"><value>Le nivellement automatique est désactivé. Le mélangeur fonctionne toujours.</value></data>
+  <data name="Status_Target" xml:space="preserve"><value>Cible {0}</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Sombre</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Clair</value></data>
+  <data name="Theme_System" xml:space="preserve"><value>Système</value></data>
+  <data name="Tray_Off" xml:space="preserve"><value>Volume Leveler : nivellement désactivé</value></data>
+  <data name="Tray_On" xml:space="preserve"><value>Volume Leveler : nivellement activé</value></data>
+</root>

@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VolumeLeveler.Audio/VolumeLeveler.Audio.csproj" />
+    <Project Path="src/VolumeLeveler.Core/VolumeLeveler.Core.csproj" />
+  </Folder>
+  <Folder Name="/src/VolumeLeveler.App/">
+    <Project Path="src/VolumeLeveler.App/VolumeLeveler.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/VolumeLeveler.Tests/VolumeLeveler.Tests.csproj" />
+  </Folder>
+</Solution>

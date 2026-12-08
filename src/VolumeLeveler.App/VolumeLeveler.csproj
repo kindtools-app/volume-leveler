@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <!-- Only for NotifyIcon and System.Drawing (tray icon rendering, app icons). -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>VolumeLeveler</RootNamespace>
+    <AssemblyName>VolumeLeveler</AssemblyName>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyTitle>Kindtools Volume Leveler</AssemblyTitle>
+    <Description>Automatically levels the volume of each Windows app.</Description>
+    <NoWarn>$(NoWarn);WPF0001;WFO0003</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>en;pl;de;fr;es;it</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="System.IO" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+    <!-- Shown in the About window, readable offline. -->
+    <Resource Include="..\..\LICENSE" Link="Assets\LICENSE.txt" />
+    <Resource Include="..\..\PRIVACY.md" Link="Assets\PRIVACY.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VolumeLeveler.Core\VolumeLeveler.Core.csproj" />
+    <ProjectReference Include="..\VolumeLeveler.Audio\VolumeLeveler.Audio.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="About_CheckFailed" xml:space="preserve"><value>Nie udało się połączyć z GitHubem. Sprawdź połączenie z internetem i spróbuj ponownie.</value></data>
+  <data name="About_CheckNow" xml:space="preserve"><value>Sprawdź aktualizacje</value></data>
+  <data name="About_Checking" xml:space="preserve"><value>Sprawdzanie…</value></data>
+  <data name="About_Copyright" xml:space="preserve"><value>© 2026 {0}. Licencja {1}.</value></data>
+  <data name="About_Download" xml:space="preserve"><value>Pobierz</value></data>
+  <data name="About_EditionPortable" xml:space="preserve"><value>wersja przenośna</value></data>
+  <data name="About_EditionStandard" xml:space="preserve"><value>wersja standardowa</value></data>
+  <data name="About_EditionStore" xml:space="preserve"><value>Microsoft Store</value></data>
+  <data name="About_License" xml:space="preserve"><value>Licencja</value></data>
+  <data name="About_Privacy" xml:space="preserve"><value>Polityka prywatności</value></data>
+  <data name="About_ReportProblem" xml:space="preserve"><value>Zgłoś problem</value></data>
+  <data name="About_Skip" xml:space="preserve"><value>Pomiń tę wersję</value></data>
+  <data name="About_SupportButton" xml:space="preserve"><value>Wesprzyj na Ko-fi</value></data>
+  <data name="About_SupportText" xml:space="preserve"><value>Volume Leveler jest darmowy. Jeśli oszczędza Twoim uszom głośnych niespodzianek, możesz postawić mi kawę. To pomaga rozwijać aplikację.</value></data>
+  <data name="About_Tagline" xml:space="preserve"><value>Każda aplikacja równo głośno, automatycznie. Za darmo, bez reklam i śledzenia.</value></data>
+  <data name="About_Title" xml:space="preserve"><value>O programie Volume Leveler</value></data>
+  <data name="About_UpToDate" xml:space="preserve"><value>Masz najnowszą wersję.</value></data>
+  <data name="About_UpdateAvailable" xml:space="preserve"><value>Dostępna jest wersja {0}.</value></data>
+  <data name="About_UpdatesHint" xml:space="preserve"><value>Sprawdź, czy na GitHubie jest nowsza wersja.</value></data>
+  <data name="About_Version" xml:space="preserve"><value>Wersja {0}</value></data>
+  <data name="App_CustomTarget" xml:space="preserve"><value>Własny cel</value></data>
+  <data name="App_CustomTargetHint" xml:space="preserve"><value>Zastępuje cel ogólny dla tej aplikacji, np. żeby muzyka była trochę cichsza od mowy.</value></data>
+  <data name="App_CustomTargetName" xml:space="preserve"><value>Własna docelowa głośność</value></data>
+  <data name="App_Exclude" xml:space="preserve"><value>Wyklucz z Volume Leveler</value></data>
+  <data name="App_ExcludeTip" xml:space="preserve"><value>Wykluczone aplikacje nigdy nie są zmieniane. Możesz je przywrócić w Ustawieniach.</value></data>
+  <data name="App_GainTip" xml:space="preserve"><value>Wyrównywanie gra tę aplikację {0} dB ciszej niż Twoje ustawienie głośności.</value></data>
+  <data name="App_Holding" xml:space="preserve"><value>Bez zmian (cisza).</value></data>
+  <data name="App_Level" xml:space="preserve"><value>Wyrównuj</value></data>
+  <data name="App_LevelTip" xml:space="preserve"><value>Automatycznie wyrównuj tę aplikację</value></data>
+  <data name="App_LevelingOffTip" xml:space="preserve"><value>Automatyczne wyrównywanie tej aplikacji jest wyłączone.</value></data>
+  <data name="App_MeterTip" xml:space="preserve"><value>Pełny pasek: to, co słyszysz. Blady pasek: poziom samej aplikacji przed wyrównaniem.</value></data>
+  <data name="App_MoreOptions" xml:space="preserve"><value>Więcej opcji</value></data>
+  <data name="App_Mute" xml:space="preserve"><value>Wycisz</value></data>
+  <data name="App_NotPlaying" xml:space="preserve"><value>Nic nie gra, więc Twoja głośność jest przywrócona.</value></data>
+  <data name="App_Streams" xml:space="preserve"><value>strumienie: {0}</value></data>
+  <data name="App_SystemSounds" xml:space="preserve"><value>Dźwięki systemowe</value></data>
+  <data name="App_SystemSoundsHint" xml:space="preserve"><value>Dźwięki powiadomień Windows</value></data>
+  <data name="App_Unmute" xml:space="preserve"><value>Wyłącz wyciszenie</value></data>
+  <data name="App_Voice" xml:space="preserve"><value>Rozmowa</value></data>
+  <data name="App_VoiceMode" xml:space="preserve"><value>Tryb rozmów</value></data>
+  <data name="App_VoiceModeHint" xml:space="preserve"><value>Szybsze wyrównywanie dla połączeń (Teams, Discord, Zoom…): wyrównuje głośnych i cichych rozmówców. Działa na cały dźwięk aplikacji, bo Windows nie udostępnia osobno poszczególnych uczestników.</value></data>
+  <data name="App_VoiceTip" xml:space="preserve"><value>Tryb rozmów: szybkie wyrównywanie dla połączeń</value></data>
+  <data name="App_VolumeName" xml:space="preserve"><value>Głośność: {0}</value></data>
+  <data name="App_VolumeTip" xml:space="preserve"><value>Twoja głośność tej aplikacji. Wyrównywanie nigdy nie zagra jej głośniej.</value></data>
+  <data name="Audio_ErrorDeviceMissing" xml:space="preserve"><value>Wybrane urządzenie jest niedostępne. Używam urządzenia domyślnego.</value></data>
+  <data name="Audio_ErrorNoDevice" xml:space="preserve"><value>Nie znaleziono urządzenia wyjściowego.</value></data>
+  <data name="Audio_ErrorRetrying" xml:space="preserve"><value>Błąd systemu dźwięku. Ponawiam…</value></data>
+  <data name="Balloon_HiddenText" xml:space="preserve"><value>Wyrównuje dalej w tle. Aby zakończyć, kliknij ikonę w zasobniku prawym przyciskiem.</value></data>
+  <data name="Balloon_HiddenTitle" xml:space="preserve"><value>Volume Leveler nadal działa</value></data>
+  <data name="Balloon_UpdateText" xml:space="preserve"><value>Kliknij, aby zobaczyć nowości i pobrać.</value></data>
+  <data name="Balloon_UpdateTitle" xml:space="preserve"><value>Dostępna jest wersja Volume Leveler {0}</value></data>
+  <data name="Crash_Text" xml:space="preserve"><value>Volume Leveler napotkał nieoczekiwany problem i zostanie zamknięty. Głośności aplikacji zostały przywrócone.</value></data>
+  <data name="Device_Default" xml:space="preserve"><value>Domyślne urządzenie wyjściowe</value></data>
+  <data name="Device_DefaultNamed" xml:space="preserve"><value>Domyślne: {0}</value></data>
+  <data name="Device_Missing" xml:space="preserve"><value>Wybrane urządzenie (niepodłączone)</value></data>
+  <data name="Empty_Text" xml:space="preserve"><value>Odtwórz coś. Aplikacje pojawią się tutaj, gdy tylko otworzą strumień dźwięku.</value></data>
+  <data name="Empty_Title" xml:space="preserve"><value>Żadna aplikacja nie używa jeszcze tego urządzenia</value></data>
+  <data name="Error_OpenFolder" xml:space="preserve"><value>Nie udało się otworzyć folderu: {0}</value></data>
+  <data name="Error_Save" xml:space="preserve"><value>Nie udało się zapisać ustawień: {0}</value></data>
+  <data name="Error_Startup" xml:space="preserve"><value>Nie udało się zmienić ustawienia autostartu Windows.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Język systemu Windows</value></data>
+  <data name="Main_AutoLeveling" xml:space="preserve"><value>Automatyczne wyrównywanie</value></data>
+  <data name="Main_AutoLevelingTip" xml:space="preserve"><value>Włącza lub wyłącza automatyczne wyrównywanie dla wszystkich aplikacji. Mikser działa w obu przypadkach.</value></data>
+  <data name="Main_OutputDevice" xml:space="preserve"><value>Urządzenie wyjściowe</value></data>
+  <data name="Main_OutputDeviceTip" xml:space="preserve"><value>Urządzenie, którego aplikacje są pokazywane i wyrównywane</value></data>
+  <data name="Main_Settings" xml:space="preserve"><value>Ustawienia</value></data>
+  <data name="Menu_About" xml:space="preserve"><value>O programie Volume Leveler</value></data>
+  <data name="Menu_Exit" xml:space="preserve"><value>Zakończ</value></data>
+  <data name="Menu_Open" xml:space="preserve"><value>Otwórz Volume Leveler</value></data>
+  <data name="Menu_Settings" xml:space="preserve"><value>Ustawienia…</value></data>
+  <data name="Menu_VolumeMixer" xml:space="preserve"><value>Mikser głośności Windows</value></data>
+  <data name="Settings_About" xml:space="preserve"><value>Informacje</value></data>
+  <data name="Settings_AboutButton" xml:space="preserve"><value>O programie</value></data>
+  <data name="Settings_CheckUpdates" xml:space="preserve"><value>Automatycznie sprawdzaj aktualizacje</value></data>
+  <data name="Settings_CheckUpdatesHint" xml:space="preserve"><value>Raz dziennie Volume Leveler pyta GitHub, czy jest nowsza wersja. Nie wysyła żadnych danych o Tobie ani o Twoich aplikacjach.</value></data>
+  <data name="Settings_CloseToTray" xml:space="preserve"><value>Działaj dalej w obszarze powiadomień po zamknięciu okna</value></data>
+  <data name="Settings_DataFolder" xml:space="preserve"><value>Folder ustawień:</value></data>
+  <data name="Settings_Excluded" xml:space="preserve"><value>Wykluczone aplikacje</value></data>
+  <data name="Settings_Gate" xml:space="preserve"><value>Próg ciszy</value></data>
+  <data name="Settings_GateHint" xml:space="preserve"><value>Wszystko cichsze to cisza: wyrównywanie czeka, zamiast podgłaśniać przerwy i szum tła.</value></data>
+  <data name="Settings_General" xml:space="preserve"><value>Ogólne</value></data>
+  <data name="Settings_HowItWorks" xml:space="preserve"><value>Jak to działa</value></data>
+  <data name="Settings_HowItWorksText" xml:space="preserve"><value>Volume Leveler około 30 razy na sekundę sprawdza poziom każdej aplikacji i płynnie zmienia jej głośność w mikserze Windows, żeby wszystkie brzmiały równo. Nigdy nie podnosi aplikacji ponad Twój suwak, nie reaguje na ciszę i przywraca Twoje głośności po wyłączeniu, gdy aplikacja przestaje grać i przy zamykaniu.</value></data>
+  <data name="Settings_Include" xml:space="preserve"><value>Przywróć</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Język</value></data>
+  <data name="Settings_LanguageHint" xml:space="preserve"><value>Zmienia się od razu.</value></data>
+  <data name="Settings_LevelNewApps" xml:space="preserve"><value>Automatycznie wyrównuj nowo wykryte aplikacje</value></data>
+  <data name="Settings_Leveling" xml:space="preserve"><value>Wyrównywanie</value></data>
+  <data name="Settings_MaxBoost" xml:space="preserve"><value>Maks. podbicie</value></data>
+  <data name="Settings_MaxBoostHint" xml:space="preserve"><value>O ile cicha aplikacja może zostać podniesiona względem głośnych. Windows potrafi tylko ściszać, więc tyle zapasu zostaje poniżej suwaka każdej aplikacji.</value></data>
+  <data name="Settings_MaxCut" xml:space="preserve"><value>Maks. ściszenie</value></data>
+  <data name="Settings_MaxCutHint" xml:space="preserve"><value>O ile głośna aplikacja może zostać ściszona poniżej celu.</value></data>
+  <data name="Settings_NoExcluded" xml:space="preserve"><value>Żadna aplikacja nie jest wykluczona. Użyj „Wyklucz” w opcjach aplikacji, żeby Volume Leveler jej nie zmieniał.</value></data>
+  <data name="Settings_OpenFolder" xml:space="preserve"><value>Otwórz folder ustawień</value></data>
+  <data name="Settings_OpenLog" xml:space="preserve"><value>Otwórz dziennik</value></data>
+  <data name="Settings_ResetLeveling" xml:space="preserve"><value>Przywróć domyślne wyrównywanie</value></data>
+  <data name="Settings_StartWithWindows" xml:space="preserve"><value>Uruchamiaj z Windows</value></data>
+  <data name="Settings_StartWithWindowsHint" xml:space="preserve"><value>Po zalogowaniu działa po cichu w obszarze powiadomień.</value></data>
+  <data name="Settings_Target" xml:space="preserve"><value>Docelowa głośność</value></data>
+  <data name="Settings_TargetHint" xml:space="preserve"><value>Każda wyrównywana aplikacja jest prowadzona do tej głośności, mierzonej z dźwięku samej aplikacji, przed jej suwakiem.</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>Motyw</value></data>
+  <data name="Settings_ThemeHint" xml:space="preserve"><value>Systemowy dopasowuje się do trybu aplikacji Windows.</value></data>
+  <data name="Startup_ByPolicy" xml:space="preserve"><value>Autostartem zarządzają zasady Twojej organizacji.</value></data>
+  <data name="Startup_DisabledByUser" xml:space="preserve"><value>Autostart wyłączono w Menedżerze zadań. Włącz go tam: Menedżer zadań → Aplikacje autostartu → Kindtools Volume Leveler.</value></data>
+  <data name="Startup_TaskMissing" xml:space="preserve"><value>Ta kopia Volume Leveler nie może uruchamiać się z Windows.</value></data>
+  <data name="Status_Leveling" xml:space="preserve"><value>Wyrównywane aplikacje: {0} · grają: {1} · cel {2}</value></data>
+  <data name="Status_Off" xml:space="preserve"><value>Automatyczne wyrównywanie jest wyłączone. Mikser nadal działa.</value></data>
+  <data name="Status_Target" xml:space="preserve"><value>Cel {0}</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Ciemny</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Jasny</value></data>
+  <data name="Theme_System" xml:space="preserve"><value>Systemowy</value></data>
+  <data name="Tray_Off" xml:space="preserve"><value>Volume Leveler: wyrównywanie wyłączone</value></data>
+  <data name="Tray_On" xml:space="preserve"><value>Volume Leveler: wyrównywanie włączone</value></data>
+</root>

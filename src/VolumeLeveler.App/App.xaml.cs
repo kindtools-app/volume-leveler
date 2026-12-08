@@ -1,0 +1,489 @@
+﻿using System.Globalization;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using VolumeLeveler.Audio;
+using VolumeLeveler.Core;
+using VolumeLeveler.Core.Localization;
+using VolumeLeveler.Core.Model;
+using VolumeLeveler.Core.Persistence;
+using VolumeLeveler.Core.Updates;
+using VolumeLeveler.Services;
+using VolumeLeveler.ViewModels;
+using VolumeLeveler.Views;
+
+namespace VolumeLeveler;
+
+/// <summary>Composition root: wires the audio worker, view-models, tray icon, theme, language and update checks.</summary>
+public partial class App : Application
+{
+    /// <summary>"VolumeLeveler.exe --exit" asks a running instance to restore volumes and quit.</summary>
+    public const string ExitArgument = "--exit";
+
+    /// <summary>"--demo": made-up apps for screenshots; runs next to a normal instance and changes nothing.</summary>
+    public const string DemoArgument = "--demo";
+
+    private static readonly TimeSpan WorkerStopTimeout = TimeSpan.FromSeconds(4);
+
+    private SingleInstance? _singleInstance;
+    private FileLog? _log;
+    private DataLocation? _location;
+    private AudioWorker? _worker;
+    private DemoMixer? _demoMixer;
+    private bool _demo;
+    private MainViewModel? _viewModel;
+    private MainWindow? _window;
+    private TrayIcon? _tray;
+    private Window? _menuHost;
+    private ThemeManager? _theme;
+    private IStartupRegistration? _startup;
+    private readonly CultureInfo _systemUiCulture = CultureInfo.CurrentUICulture;
+    private UpdateChecker? _updates;
+    private UpdateCheckResult? _lastUpdate;
+    private DispatcherTimer? _updateTimer;
+    private HttpClient? _http;
+    private AboutViewModel? _aboutViewModel;
+    private AboutWindow? _aboutWindow;
+    private int _shutdownStarted;
+    private bool _trayHintShown;
+
+    private static Version AppVersion { get; } = Assembly.GetExecutingAssembly().GetName().Version ?? new Version(1, 0, 0);
+
+    private AppEdition Edition => PackageInfo.IsPackaged ? AppEdition.Store
+        : _location?.IsPortable == true ? AppEdition.Portable
+        : AppEdition.Standard;
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        bool exitRequested = HasArgument(e.Args, ExitArgument);
+        _demo = HasArgument(e.Args, DemoArgument);
+        _singleInstance = new SingleInstance(_demo ? ".Demo" : "");
+        if (!_singleInstance.IsFirstInstance || exitRequested)
+        {
+            if (!_singleInstance.IsFirstInstance)
+            {
+                if (exitRequested) _singleInstance.SignalExit();
+                else _singleInstance.SignalShow();
+            }
+            _singleInstance.Dispose();
+            _singleInstance = null;
+            Shutdown(0);
+            return;
+        }
+
+        // Portable (Data next to the exe), Store or per-user folder: decided before anything is logged or loaded.
+        bool packaged = PackageInfo.IsPackaged;
+        _location = DataLocation.ForCurrentProcess(packaged);
+        bool migrated = !_demo && _location.MigrateFrom(DataLocation.ProfileDirectory);
+        _log = new FileLog(_location.LogFile);
+        Shell.Log = Log;
+        _log.Write($"Starting Volume Leveler {AppVersion.ToString(3)} ({Edition}, data: {_location.Directory}{(migrated ? ", settings copied from the old folder" : "")}{(_demo ? ", demo" : "")}).");
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            _log?.Write($"Unobserved task exception: {args.Exception}");
+            args.SetObserved();
+        };
+
+        var store = new SettingsStore(_location.SettingsFile, Log);
+        AppSettings settings = store.Load();
+        if (_demo)
+        {
+            // Screenshots: default leveling settings, but the language and theme of the (separate) data folder.
+            settings = new AppSettings() with { Language = settings.Language, Theme = settings.Theme, CheckForUpdates = false };
+        }
+        Strings.Culture = Strings.Resolve(settings.Language, _systemUiCulture);
+
+        _theme = new ThemeManager(this);
+        _theme.Apply(settings.Theme);
+        _theme.Changed += (_, _) => OnThemeChanged();
+
+        IMixerController mixer;
+        IconCache icons;
+        if (_demo)
+        {
+            _startup = new NoStartupRegistration();
+            _demoMixer = new DemoMixer(settings, status => _viewModel?.OnWorkerStatus(status));
+            settings = _demoMixer.Settings;
+            mixer = _demoMixer;
+            icons = new IconCache { Override = _demoMixer.IconFor };
+        }
+        else
+        {
+            var journal = new VolumeJournal(_location.JournalFile, Log);
+            journal.Load();
+            if (journal.Count > 0) Log($"Volume journal has {journal.Count} entr{(journal.Count == 1 ? "y" : "ies")} from a previous run; they will be restored.");
+            if (packaged)
+            {
+                _startup = new PackagedStartupRegistration();
+            }
+            else
+            {
+                var runKey = new RunKeyStartupRegistration(Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "VolumeLeveler.exe"));
+                runKey.RepairIfMoved();
+                _startup = runKey;
+            }
+
+            _worker = new AudioWorker(settings, journal, Log);
+            mixer = _worker;
+            icons = new IconCache();
+        }
+
+        _viewModel = new MainViewModel(settings, _demo ? null : store, mixer, _startup, icons, Log)
+        {
+            ShowUpdateSettings = !packaged,
+            DataDirectory = _location.Directory,
+        };
+        if (_worker is not null) _worker.StatusUpdated += _viewModel.OnWorkerStatus;
+        _viewModel.TrayStateChanged += UpdateTray;
+        _viewModel.ThemeChanged += () => _theme.Apply(_viewModel.Settings.Theme);
+        _viewModel.LanguageChanged += ApplyLanguage;
+
+        _window = new MainWindow(_viewModel, _theme.IsDark) { LogFile = _location.LogFile };
+        _window.HiddenToTray += OnHiddenToTray;
+        _window.AboutRequested += ShowAbout;
+
+        _tray = new TrayIcon(ThemeManager.IsTaskbarLight);
+        _tray.LeftClick += (_, _) => ShowMainWindow();
+        _tray.RightClick += (_, _) => ShowTrayMenu();
+        _tray.Show();
+        UpdateTray();
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+
+        _singleInstance.Listen(
+            onShowRequested: () => Dispatcher.BeginInvoke(ShowMainWindow),
+            onExitRequested: () => Dispatcher.BeginInvoke(ExitApplication));
+        _worker?.Start();
+
+        if (!packaged && !_demo) StartUpdateChecks();
+
+        foreach (var (option, show) in new (string, Func<Window?>)[]
+        {
+            ("--render-main", () => { _window.Show(); return _window; }),
+            ("--render-settings", () => { _viewModel.IsSettingsOpen = true; _window.Show(); return _window; }),
+            ("--render-about", () => { ShowAbout(); return _aboutWindow; }),
+        })
+        {
+            int index = Array.FindIndex(e.Args, a => string.Equals(a, option, StringComparison.OrdinalIgnoreCase));
+            if (index >= 0 && index + 1 < e.Args.Length)
+            {
+                RenderWindowAndExit(show, e.Args[index + 1]);
+                return;
+            }
+        }
+
+        bool background = HasArgument(e.Args, RunKeyStartupRegistration.MinimizedArgument) || PackageInfo.WasLaunchedByStartupTask();
+        if (background)
+        {
+            _viewModel.IsUiVisible = false;
+            _trayHintShown = true; // started with Windows: the user knows where it lives
+        }
+        else
+        {
+            _window.Show();
+        }
+    }
+
+    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    {
+        // Windows is logging off / shutting down: restore volumes while we still can.
+        Log($"Session ending ({e.ReasonSessionEnding}).");
+        ShutdownServices();
+        base.OnSessionEnding(e);
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        ShutdownServices();
+        base.OnExit(e);
+    }
+
+    // ---- Windows ------------------------------------------------------------------------------------------------
+
+    private void ShowMainWindow()
+    {
+        if (_window is null || Volatile.Read(ref _shutdownStarted) != 0) return;
+        _window.ShowAndActivate();
+    }
+
+    private void ShowSettings()
+    {
+        if (_viewModel is null) return;
+        _viewModel.IsSettingsOpen = true;
+        ShowMainWindow();
+    }
+
+    private void ShowAbout()
+    {
+        if (_theme is null || Volatile.Read(ref _shutdownStarted) != 0) return;
+        if (_aboutWindow is null)
+        {
+            _aboutViewModel = new AboutViewModel(AppVersion, Edition, _updates, _lastUpdate);
+            _aboutWindow = new AboutWindow(_aboutViewModel, _theme.IsDark);
+            _aboutWindow.Closed += (_, _) =>
+            {
+                _aboutWindow = null;
+                _aboutViewModel = null;
+            };
+            _aboutWindow.Show();
+        }
+
+        if (_aboutWindow.WindowState == WindowState.Minimized) _aboutWindow.WindowState = WindowState.Normal;
+        _aboutWindow.Activate();
+    }
+
+    private void ExitApplication()
+    {
+        _aboutWindow?.Close();
+        _menuHost?.Close();
+        if (_window is not null) _window.AllowClose = true;
+        _window?.Close();
+        Shutdown(0);
+    }
+
+    private void OnHiddenToTray()
+    {
+        if (_trayHintShown) return;
+        _trayHintShown = true;
+        _tray?.ShowBalloon(Strings.Get("Balloon_HiddenTitle"), Strings.Get("Balloon_HiddenText"), ShowMainWindow);
+    }
+
+    /// <summary>Docs / Store screenshots: shows a window, saves its client area as PNG and exits.</summary>
+    private void RenderWindowAndExit(Func<Window?> show, string path)
+    {
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.5) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            var window = show();
+            var wait = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
+            wait.Tick += (_, _) =>
+            {
+                wait.Stop();
+                try
+                {
+                    if (window?.Content is FrameworkElement content) SaveSnapshot(window, content, path);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+                {
+                    Log($"Rendering a window failed: {ex}");
+                }
+
+                ExitApplication();
+            };
+            wait.Start();
+        };
+        timer.Start();
+    }
+
+    private static void SaveSnapshot(Window window, FrameworkElement content, string path)
+    {
+        // The client area: content plus its margin, drawn through a brush so the margin offset is kept.
+        var size = new Size(content.ActualWidth + content.Margin.Left + content.Margin.Right, content.ActualHeight + content.Margin.Top + content.Margin.Bottom);
+        var dpi = VisualTreeHelper.GetDpi(content);
+        var bitmap = new RenderTargetBitmap(
+            (int)Math.Ceiling(size.Width * dpi.DpiScaleX), (int)Math.Ceiling(size.Height * dpi.DpiScaleY),
+            dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
+        var visual = new DrawingVisual();
+        using (var dc = visual.RenderOpen())
+        {
+            dc.DrawRectangle(window.Background, null, new Rect(size));
+            // Viewbox in absolute units: the whole client area around the content, so nothing at its edge is clipped.
+            var area = new Rect(0, 0, size.Width, size.Height);
+            var brush = new VisualBrush(content) { Stretch = Stretch.None, ViewboxUnits = BrushMappingMode.Absolute, Viewbox = area, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top };
+            dc.DrawRectangle(brush, null, new Rect(size));
+        }
+
+        bitmap.Render(visual);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var stream = File.Create(path);
+        encoder.Save(stream);
+    }
+
+    // ---- Tray -----------------------------------------------------------------------------------------------------
+
+    private void UpdateTray()
+    {
+        if (_viewModel is null || _tray is null) return;
+        bool on = _viewModel.LevelingEnabled;
+        _tray.SetState(ThemeManager.IsTaskbarLight, on);
+        _tray.SetTooltip(Strings.Get(on ? "Tray_On" : "Tray_Off"));
+    }
+
+    private void ShowTrayMenu()
+    {
+        if (_viewModel is null || Volatile.Read(ref _shutdownStarted) != 0) return;
+
+        // A context menu needs a foreground window of ours, otherwise it doesn't close when clicking elsewhere.
+        _menuHost ??= CreateMenuHost();
+        _menuHost.Show();
+        Native.SetForegroundWindow(new WindowInteropHelper(_menuHost).Handle);
+
+        var menu = new ContextMenu { Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint };
+        menu.Items.Add(MenuItem(Strings.Get("Menu_Open"), ShowMainWindow, bold: true));
+        menu.Items.Add(MenuItem(Strings.Get("Menu_Settings"), ShowSettings));
+        menu.Items.Add(new Separator());
+        var leveling = MenuItem(Strings.Get("Main_AutoLeveling"), () => _viewModel.LevelingEnabled = !_viewModel.LevelingEnabled);
+        leveling.IsChecked = _viewModel.LevelingEnabled;
+        menu.Items.Add(leveling);
+        var startup = MenuItem(Strings.Get("Settings_StartWithWindows"), () => _viewModel.StartWithWindows = !_viewModel.StartWithWindows);
+        startup.IsChecked = _viewModel.StartWithWindows;
+        menu.Items.Add(startup);
+        menu.Items.Add(MenuItem(Strings.Get("Menu_VolumeMixer"), () => Shell.Open("ms-settings:apps-volume")));
+        menu.Items.Add(new Separator());
+        menu.Items.Add(MenuItem("♥ " + Strings.Get("About_SupportButton"), () => Shell.Open(AppLinks.Support)));
+        menu.Items.Add(MenuItem(Strings.Get("Menu_About"), ShowAbout));
+        menu.Items.Add(MenuItem(Strings.Get("Menu_Exit"), ExitApplication));
+        menu.Closed += (_, _) => _menuHost?.Hide();
+        menu.IsOpen = true;
+    }
+
+    private static Window CreateMenuHost()
+    {
+        var host = new Window
+        {
+            Width = 0,
+            Height = 0,
+            Left = -32000,
+            Top = -32000,
+            WindowStyle = WindowStyle.None,
+            ShowInTaskbar = false,
+            ShowActivated = true,
+            AllowsTransparency = true,
+            Background = Brushes.Transparent,
+            Title = "Volume Leveler menu",
+        };
+        host.SourceInitialized += (_, _) => Native.HideFromAltTab(new WindowInteropHelper(host).Handle);
+        return host;
+    }
+
+    private static MenuItem MenuItem(string header, Action action, bool bold = false)
+    {
+        var item = new MenuItem { Header = header, FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal };
+        item.Click += (_, _) => action();
+        return item;
+    }
+
+    // ---- Theme and language ---------------------------------------------------------------------------------------
+
+    private void OnThemeChanged()
+    {
+        bool dark = _theme?.IsDark == true;
+        _window?.ApplyTitleBar(dark);
+        _aboutWindow?.ApplyTitleBar(dark);
+        UpdateTray();
+    }
+
+    /// <summary>DPI or resolution changed: the tray icon bitmap must be re-rendered at the new size.</summary>
+    private void OnDisplaySettingsChanged(object? sender, EventArgs e) => Dispatcher.BeginInvoke(() => _tray?.Rerender());
+
+    /// <summary>The user picked another language in Settings: open windows and the tray switch at once.</summary>
+    private void ApplyLanguage()
+    {
+        if (_viewModel is null) return;
+        Strings.Culture = Strings.Resolve(_viewModel.Settings.Language, _systemUiCulture);
+        Log($"Language: {Strings.Language}");
+        _viewModel.RefreshTexts();
+        _aboutViewModel?.RefreshTexts();
+        UpdateTray();
+    }
+
+    // ---- Updates (exe / portable build) ---------------------------------------------------------------------------
+
+    private void StartUpdateChecks()
+    {
+        if (_viewModel is null) return;
+        _http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+        _http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("VolumeLeveler", AppVersion.ToString(3)));
+        _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
+        var vm = _viewModel;
+        _updates = new UpdateChecker(FetchLatestReleaseAsync, () => vm.Settings, vm.Update, AppVersion);
+
+        // First look shortly after start (not during the sign-in rush), then the hourly tick checks whether a day has passed.
+        _updateTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
+        _updateTimer.Tick += async (_, _) =>
+        {
+            _updateTimer.Interval = TimeSpan.FromHours(1);
+            await CheckForUpdatesInBackgroundAsync();
+        };
+        _updateTimer.Start();
+    }
+
+    private async Task<string?> FetchLatestReleaseAsync(CancellationToken cancellationToken)
+    {
+        using var response = await _http!.GetAsync(new Uri(UpdateChecker.LatestReleaseApi), cancellationToken).ConfigureAwait(false);
+        if (response.StatusCode == HttpStatusCode.NotFound) return null; // no release published yet
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task CheckForUpdatesInBackgroundAsync()
+    {
+        if (_updates is null || !_updates.IsDue() || Volatile.Read(ref _shutdownStarted) != 0) return;
+        var result = await _updates.CheckAsync();
+        Log($"Update check: {result.Status}{(result.Update is { } u ? " " + UpdateChecker.Format(u.Version) : "")}");
+        if (result.Update is not { } update || Volatile.Read(ref _shutdownStarted) != 0) return;
+        _lastUpdate = result;
+        _tray?.ShowBalloon(
+            Strings.Format("Balloon_UpdateTitle", UpdateChecker.Format(update.Version)),
+            Strings.Get("Balloon_UpdateText"),
+            ShowAbout);
+    }
+
+    // ---- Shutdown and errors --------------------------------------------------------------------------------------
+
+    /// <summary>Stops the worker (which restores every app's volume), saves settings, removes the tray icon.</summary>
+    private void ShutdownServices()
+    {
+        if (Interlocked.Exchange(ref _shutdownStarted, 1) != 0) return;
+        if (_singleInstance is null) return; // a second instance that only signalled the first one
+        _updateTimer?.Stop();
+        _http?.Dispose();
+        try { _viewModel?.SaveNow(); } catch (Exception ex) { Log($"Saving settings on exit failed: {ex.Message}"); }
+        if (_worker is not null)
+        {
+            _worker.StatusUpdated -= _viewModel!.OnWorkerStatus;
+            if (!_worker.Stop(WorkerStopTimeout)) Log("Audio worker did not stop in time; the journal will restore volumes on next start.");
+            _worker.Dispose();
+        }
+        _demoMixer?.Dispose();
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+        _theme?.Dispose();
+        _tray?.Dispose();
+        _singleInstance?.Dispose();
+        _singleInstance = null;
+        Log("Exited.");
+    }
+
+    private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        Log($"Unhandled UI exception: {e.Exception}");
+        e.Handled = true;
+        ShutdownServices();
+        MessageBox.Show(Strings.Get("Crash_Text") + "\n\n" + e.Exception.Message, "Volume Leveler", MessageBoxButton.OK, MessageBoxImage.Error);
+        Shutdown(1);
+    }
+
+    private void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
+    {
+        // Last chance (non-UI thread crash): try to restore volumes before the process dies.
+        Log($"Fatal exception: {e.ExceptionObject}");
+        try { _worker?.Stop(TimeSpan.FromSeconds(2)); } catch (Exception ex) { Log($"Restore during crash failed: {ex.Message}"); }
+    }
+
+    private void Log(string message) => _log?.Write(message);
+
+    private static bool HasArgument(string[] args, string name) =>
+        args.Any(a => string.Equals(a, name, StringComparison.OrdinalIgnoreCase));
+}

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="About_CheckFailed" xml:space="preserve"><value>GitHub ist nicht erreichbar. Prüfen Sie die Internetverbindung und versuchen Sie es erneut.</value></data>
+  <data name="About_CheckNow" xml:space="preserve"><value>Nach Updates suchen</value></data>
+  <data name="About_Checking" xml:space="preserve"><value>Wird gesucht…</value></data>
+  <data name="About_Copyright" xml:space="preserve"><value>© 2026 {0}. Lizenziert unter {1}.</value></data>
+  <data name="About_Download" xml:space="preserve"><value>Herunterladen</value></data>
+  <data name="About_EditionPortable" xml:space="preserve"><value>portabel</value></data>
+  <data name="About_EditionStandard" xml:space="preserve"><value>Standard</value></data>
+  <data name="About_EditionStore" xml:space="preserve"><value>Microsoft Store</value></data>
+  <data name="About_License" xml:space="preserve"><value>Lizenz</value></data>
+  <data name="About_Privacy" xml:space="preserve"><value>Datenschutzerklärung</value></data>
+  <data name="About_ReportProblem" xml:space="preserve"><value>Problem melden</value></data>
+  <data name="About_Skip" xml:space="preserve"><value>Diese Version überspringen</value></data>
+  <data name="About_SupportButton" xml:space="preserve"><value>Auf Ko-fi unterstützen</value></data>
+  <data name="About_SupportText" xml:space="preserve"><value>Volume Leveler ist kostenlos. Wenn er Ihren Ohren ein paar laute Überraschungen erspart, können Sie mir einen Kaffee spendieren. Das hält die App am Leben.</value></data>
+  <data name="About_Tagline" xml:space="preserve"><value>Jede App gleich laut, automatisch. Kostenlos, ohne Werbung, ohne Tracking.</value></data>
+  <data name="About_Title" xml:space="preserve"><value>Über Volume Leveler</value></data>
+  <data name="About_UpToDate" xml:space="preserve"><value>Sie haben die neueste Version.</value></data>
+  <data name="About_UpdateAvailable" xml:space="preserve"><value>Version {0} ist verfügbar.</value></data>
+  <data name="About_UpdatesHint" xml:space="preserve"><value>Auf GitHub nach einer neueren Version suchen.</value></data>
+  <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="App_CustomTarget" xml:space="preserve"><value>Eigenes Ziel</value></data>
+  <data name="App_CustomTargetHint" xml:space="preserve"><value>Ersetzt das allgemeine Ziel für diese App, z. B. damit Musik etwas leiser als Sprache bleibt.</value></data>
+  <data name="App_CustomTargetName" xml:space="preserve"><value>Eigene Ziellautheit</value></data>
+  <data name="App_Exclude" xml:space="preserve"><value>Von Volume Leveler ausschließen</value></data>
+  <data name="App_ExcludeTip" xml:space="preserve"><value>Ausgeschlossene Apps werden nie verändert. In den Einstellungen können Sie sie wieder aufnehmen.</value></data>
+  <data name="App_GainTip" xml:space="preserve"><value>Der Ausgleich spielt diese App {0} dB unter Ihrer Lautstärke-Einstellung.</value></data>
+  <data name="App_Holding" xml:space="preserve"><value>Hält still (Stille).</value></data>
+  <data name="App_Level" xml:space="preserve"><value>Ausgleichen</value></data>
+  <data name="App_LevelTip" xml:space="preserve"><value>Diese App automatisch ausgleichen</value></data>
+  <data name="App_LevelingOffTip" xml:space="preserve"><value>Der automatische Ausgleich ist für diese App aus.</value></data>
+  <data name="App_MeterTip" xml:space="preserve"><value>Voller Balken: was Sie hören. Blasser Balken: der eigene Pegel der App vor dem Ausgleich.</value></data>
+  <data name="App_MoreOptions" xml:space="preserve"><value>Weitere Optionen</value></data>
+  <data name="App_Mute" xml:space="preserve"><value>Stummschalten</value></data>
+  <data name="App_NotPlaying" xml:space="preserve"><value>Spielt gerade nicht, daher ist Ihre Lautstärke wiederhergestellt.</value></data>
+  <data name="App_Streams" xml:space="preserve"><value>Streams: {0}</value></data>
+  <data name="App_SystemSounds" xml:space="preserve"><value>Systemklänge</value></data>
+  <data name="App_SystemSoundsHint" xml:space="preserve"><value>Windows-Benachrichtigungstöne</value></data>
+  <data name="App_Unmute" xml:space="preserve"><value>Stummschaltung aufheben</value></data>
+  <data name="App_Voice" xml:space="preserve"><value>Sprache</value></data>
+  <data name="App_VoiceMode" xml:space="preserve"><value>Sprachchat-Modus</value></data>
+  <data name="App_VoiceModeHint" xml:space="preserve"><value>Schnellerer Ausgleich für Anrufe (Teams, Discord, Zoom…): gleicht laute und leise Sprecher an. Er wirkt auf den gesamten Audiostream der App; Windows stellt einzelne Gesprächsteilnehmer nicht bereit.</value></data>
+  <data name="App_VoiceTip" xml:space="preserve"><value>Sprachchat-Modus: schneller Ausgleich für Anrufe</value></data>
+  <data name="App_VolumeName" xml:space="preserve"><value>Lautstärke: {0}</value></data>
+  <data name="App_VolumeTip" xml:space="preserve"><value>Ihre Lautstärke für diese App. Der Ausgleich spielt sie nie lauter ab.</value></data>
+  <data name="Audio_ErrorDeviceMissing" xml:space="preserve"><value>Das ausgewählte Gerät ist nicht verfügbar. Das Standardgerät wird verwendet.</value></data>
+  <data name="Audio_ErrorNoDevice" xml:space="preserve"><value>Kein Ausgabegerät gefunden.</value></data>
+  <data name="Audio_ErrorRetrying" xml:space="preserve"><value>Fehler im Audiosystem. Neuer Versuch…</value></data>
+  <data name="Balloon_HiddenText" xml:space="preserve"><value>Er gleicht im Hintergrund weiter aus. Zum Beenden mit der rechten Maustaste auf das Symbol im Infobereich klicken.</value></data>
+  <data name="Balloon_HiddenTitle" xml:space="preserve"><value>Volume Leveler läuft weiter</value></data>
+  <data name="Balloon_UpdateText" xml:space="preserve"><value>Hier klicken, um die Neuerungen zu sehen und herunterzuladen.</value></data>
+  <data name="Balloon_UpdateTitle" xml:space="preserve"><value>Volume Leveler {0} ist verfügbar</value></data>
+  <data name="Crash_Text" xml:space="preserve"><value>Volume Leveler ist auf ein unerwartetes Problem gestoßen und wird beendet. Die Lautstärken Ihrer Apps wurden wiederhergestellt.</value></data>
+  <data name="Device_Default" xml:space="preserve"><value>Standard-Ausgabegerät</value></data>
+  <data name="Device_DefaultNamed" xml:space="preserve"><value>Standard: {0}</value></data>
+  <data name="Device_Missing" xml:space="preserve"><value>Ausgewähltes Gerät (nicht verbunden)</value></data>
+  <data name="Empty_Text" xml:space="preserve"><value>Spielen Sie etwas ab. Apps erscheinen hier, sobald sie einen Audiostream öffnen.</value></data>
+  <data name="Empty_Title" xml:space="preserve"><value>Noch keine App verwendet dieses Ausgabegerät</value></data>
+  <data name="Error_OpenFolder" xml:space="preserve"><value>Der Ordner konnte nicht geöffnet werden: {0}</value></data>
+  <data name="Error_Save" xml:space="preserve"><value>Die Einstellungen konnten nicht gespeichert werden: {0}</value></data>
+  <data name="Error_Startup" xml:space="preserve"><value>Die Autostart-Einstellung von Windows konnte nicht geändert werden.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Windows-Sprache</value></data>
+  <data name="Main_AutoLeveling" xml:space="preserve"><value>Automatischer Ausgleich</value></data>
+  <data name="Main_AutoLevelingTip" xml:space="preserve"><value>Schaltet den automatischen Ausgleich für alle Apps ein oder aus. Der Mixer funktioniert in beiden Fällen.</value></data>
+  <data name="Main_OutputDevice" xml:space="preserve"><value>Ausgabegerät</value></data>
+  <data name="Main_OutputDeviceTip" xml:space="preserve"><value>Das Ausgabegerät, dessen Apps angezeigt und ausgeglichen werden</value></data>
+  <data name="Main_Settings" xml:space="preserve"><value>Einstellungen</value></data>
+  <data name="Menu_About" xml:space="preserve"><value>Über Volume Leveler</value></data>
+  <data name="Menu_Exit" xml:space="preserve"><value>Beenden</value></data>
+  <data name="Menu_Open" xml:space="preserve"><value>Volume Leveler öffnen</value></data>
+  <data name="Menu_Settings" xml:space="preserve"><value>Einstellungen…</value></data>
+  <data name="Menu_VolumeMixer" xml:space="preserve"><value>Windows-Lautstärkemixer</value></data>
+  <data name="Settings_About" xml:space="preserve"><value>Info</value></data>
+  <data name="Settings_AboutButton" xml:space="preserve"><value>Über Volume Leveler</value></data>
+  <data name="Settings_CheckUpdates" xml:space="preserve"><value>Automatisch nach Updates suchen</value></data>
+  <data name="Settings_CheckUpdatesHint" xml:space="preserve"><value>Einmal täglich fragt Volume Leveler bei GitHub nach einer neueren Version. Es werden keine Daten über Sie oder Ihre Apps gesendet.</value></data>
+  <data name="Settings_CloseToTray" xml:space="preserve"><value>Nach dem Schließen des Fensters im Infobereich weiterlaufen</value></data>
+  <data name="Settings_DataFolder" xml:space="preserve"><value>Einstellungsordner:</value></data>
+  <data name="Settings_Excluded" xml:space="preserve"><value>Ausgeschlossene Apps</value></data>
+  <data name="Settings_Gate" xml:space="preserve"><value>Stille-Schwelle</value></data>
+  <data name="Settings_GateHint" xml:space="preserve"><value>Alles Leisere gilt als Stille: Der Ausgleich hält still, statt Pausen und Hintergrundrauschen anzuheben.</value></data>
+  <data name="Settings_General" xml:space="preserve"><value>Allgemein</value></data>
+  <data name="Settings_HowItWorks" xml:space="preserve"><value>So funktioniert es</value></data>
+  <data name="Settings_HowItWorksText" xml:space="preserve"><value>Volume Leveler prüft etwa 30-mal pro Sekunde den Pegel jeder App und passt ihre Lautstärke im Windows-Mixer sanft an, damit alle Apps gleich laut klingen. Er hebt nie eine App über Ihren Regler an, hält bei Stille still und stellt Ihre Lautstärken wieder her, wenn er ausgeschaltet wird, eine App verstummt oder er beendet wird.</value></data>
+  <data name="Settings_Include" xml:space="preserve"><value>Aufnehmen</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Sprache</value></data>
+  <data name="Settings_LanguageHint" xml:space="preserve"><value>Wird sofort übernommen.</value></data>
+  <data name="Settings_LevelNewApps" xml:space="preserve"><value>Neu erkannte Apps automatisch ausgleichen</value></data>
+  <data name="Settings_Leveling" xml:space="preserve"><value>Ausgleich</value></data>
+  <data name="Settings_MaxBoost" xml:space="preserve"><value>Max. Anhebung</value></data>
+  <data name="Settings_MaxBoostHint" xml:space="preserve"><value>Wie weit eine leise App gegenüber lauten angehoben werden kann. Windows kann Apps nur leiser machen, daher bleibt so viel Reserve unter dem Regler jeder App.</value></data>
+  <data name="Settings_MaxCut" xml:space="preserve"><value>Max. Absenkung</value></data>
+  <data name="Settings_MaxCutHint" xml:space="preserve"><value>Wie weit eine laute App unter das Ziel abgesenkt werden kann.</value></data>
+  <data name="Settings_NoExcluded" xml:space="preserve"><value>Keine App ist ausgeschlossen. Mit „Ausschließen“ in den Optionen einer App hält sich Volume Leveler von ihr fern.</value></data>
+  <data name="Settings_OpenFolder" xml:space="preserve"><value>Einstellungsordner öffnen</value></data>
+  <data name="Settings_OpenLog" xml:space="preserve"><value>Protokoll öffnen</value></data>
+  <data name="Settings_ResetLeveling" xml:space="preserve"><value>Ausgleich zurücksetzen</value></data>
+  <data name="Settings_StartWithWindows" xml:space="preserve"><value>Mit Windows starten</value></data>
+  <data name="Settings_StartWithWindowsHint" xml:space="preserve"><value>Läuft nach der Anmeldung unauffällig im Infobereich.</value></data>
+  <data name="Settings_Target" xml:space="preserve"><value>Ziellautheit</value></data>
+  <data name="Settings_TargetHint" xml:space="preserve"><value>Jede ausgeglichene App wird auf diese Lautheit gebracht, gemessen am eigenen Audio der App vor ihrer Lautstärke.</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>Design</value></data>
+  <data name="Settings_ThemeHint" xml:space="preserve"><value>„System“ folgt dem App-Modus von Windows.</value></data>
+  <data name="Startup_ByPolicy" xml:space="preserve"><value>Der Autostart wird durch eine Richtlinie Ihrer Organisation gesteuert.</value></data>
+  <data name="Startup_DisabledByUser" xml:space="preserve"><value>Der Autostart wurde im Task-Manager deaktiviert. Aktivieren Sie ihn dort wieder: Task-Manager → Autostart-Apps → Kindtools Volume Leveler.</value></data>
+  <data name="Startup_TaskMissing" xml:space="preserve"><value>Diese Kopie von Volume Leveler kann nicht mit Windows starten.</value></data>
+  <data name="Status_Leveling" xml:space="preserve"><value>Ausgeglichene Apps: {0} · aktiv: {1} · Ziel {2}</value></data>
+  <data name="Status_Off" xml:space="preserve"><value>Der automatische Ausgleich ist aus. Der Mixer funktioniert weiterhin.</value></data>
+  <data name="Status_Target" xml:space="preserve"><value>Ziel {0}</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Dunkel</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Hell</value></data>
+  <data name="Theme_System" xml:space="preserve"><value>System</value></data>
+  <data name="Tray_Off" xml:space="preserve"><value>Volume Leveler: Ausgleich aus</value></data>
+  <data name="Tray_On" xml:space="preserve"><value>Volume Leveler: Ausgleich an</value></data>
+</root>

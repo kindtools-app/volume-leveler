@@ -1,0 +1,10 @@
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+dist/
+*.exe
+*.msix
+*.pfx
+__pycache__/
