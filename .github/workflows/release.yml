@@ -1,0 +1,44 @@
+# Tag v<version> (e.g. v1.0.1) → build exe + portable zip on GitHub, attest where they came from, and create a
+# DRAFT release with them. Nothing is published until you open the draft and press "Publish release".
+# Anyone can then check a download with:  gh attestation verify VolumeLeveler.exe --repo ${{ github.repository }}
+# The MSIX for the Store is still built locally (publish.ps1), because Partner Center signs it.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write      # create the draft release
+  id-token: write      # sign the attestation
+  attestations: write  # store the attestation
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Build, test and package
+        shell: pwsh
+        run: ./publish.ps1 -SkipMsix
+      - name: Check the tag matches the version
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          if (-not (Test-Path "dist/$version")) { throw "Tag ${{ github.ref_name }} does not match <Version> in Directory.Build.props" }
+          "VERSION=$version" >> $env:GITHUB_ENV
+      - uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: |
+            dist/${{ env.VERSION }}/VolumeLeveler.exe
+            dist/${{ env.VERSION }}/KindtoolsVolumeLeveler-${{ env.VERSION }}-portable.zip
+      - name: Draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $dir = "dist/${{ env.VERSION }}"
+          gh release create '${{ github.ref_name }}' --draft --verify-tag --title "${{ env.VERSION }}" --generate-notes `
+            "$dir/VolumeLeveler.exe" "$dir/KindtoolsVolumeLeveler-${{ env.VERSION }}-portable.zip" "$dir/SHA256SUMS.txt"

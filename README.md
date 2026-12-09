@@ -148,7 +148,7 @@ Texts live in `tools\strings\strings_table.py` (all six languages side by side);
 
 1. Bump `<Version>` in `Directory.Build.props` (`publish.ps1` refuses to overwrite an existing `dist\<version>`).
 2. `./publish.ps1` → `dist\<version>\`.
-3. **GitHub** (`kindtools-app/volume-leveler`): create a release with tag `v<version>` and attach `KindtoolsVolumeLeveler-<version>-portable.zip`, `VolumeLeveler.exe` and `SHA256SUMS.txt`. The update check reads the latest non-prerelease release's tag.
+3. **GitHub** (`kindtools-app/volume-leveler`): push the commit, then the tag: `git tag v<version>; git push origin v<version>`. The *Release* workflow builds `VolumeLeveler.exe` and `KindtoolsVolumeLeveler-<version>-portable.zip` on GitHub, attests their origin and creates a **draft** release with them and `SHA256SUMS.txt`; check it and press *Publish release*. The update check reads the latest non-prerelease release's tag. Anyone can verify a download with `gh attestation verify VolumeLeveler.exe --repo kindtools-app/volume-leveler`. (Without Actions: attach the files from `dist\<version>\` by hand, as before.)
 4. **Microsoft Store:** fill `packaging\store-identity.json` with the values from Partner Center → Product identity, run `publish.ps1` again for the new version, and upload `KindtoolsVolumeLeveler-<version>.msix`. Listing texts: `packaging\store-listing.md`; screenshots: `packaging\store-screenshots.ps1`. Privacy policy URL for the listing: the published PRIVACY.md.
    - Local test of the package: turn on Developer Mode, unzip the .msix (it's a zip) and run `Add-AppxPackage -Register <folder>\AppxManifest.xml`; or sign it with a test certificate.
 
