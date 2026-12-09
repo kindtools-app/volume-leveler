@@ -2,7 +2,7 @@
 
 Paste into Partner Center → submission → **Store listings** → each language.
 Fields: *What's new in this version*, *Description*, *Short description*, *Product features* (one per line), *Search terms* (one per box, max 7),
-*Copyright*. Screenshots: `dist\store\<language>\` (1920×1080 PNG, upload in the numbered order), made by
+*Copyright*. Screenshots: `dist\<version>\store-screenshots\<language>\` (1920×1080 PNG, upload in the numbered order), made by
 `packaging\store-screenshots.ps1`.
 
 Same for every language:
