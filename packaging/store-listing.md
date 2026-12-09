@@ -1,7 +1,7 @@
 # Microsoft Store listing – Kindtools Volume Leveler
 
 Paste into Partner Center → submission → **Store listings** → each language.
-Fields: *Description*, *Short description*, *Product features* (one per line), *Search terms* (one per box, max 7),
+Fields: *What's new in this version*, *Description*, *Short description*, *Product features* (one per line), *Search terms* (one per box, max 7),
 *Copyright*. Screenshots: `dist\store\<language>\` (1920×1080 PNG, upload in the numbered order), made by
 `packaging\store-screenshots.ps1`.
 
@@ -21,6 +21,13 @@ Same for every language:
 
 Keeps every app at the same loudness, automatically: no more videos that blast or calls you can barely hear.
 
+**What's new in this version**
+
+• Per-app rules now survive app updates (Discord, Slack and other apps that install each version in a new folder).
+• Less CPU and battery use in the background.
+• New setting: show your apps in Kindtools Quick Pair. Read-only, only on this computer; nothing goes over the network.
+• Messages stay on screen until you read them, the Start with Windows switch no longer makes the window hang, and app names are cleaner.
+
 **Description**
 
 Kindtools Volume Leveler evens out the volume of your apps while they play. A loud game, a quiet video and a music player are all steered toward one target loudness, so you stop reaching for the volume knob every time you switch.
@@ -29,6 +36,7 @@ Kindtools Volume Leveler evens out the volume of your apps while they play. A lo
 • Voice chat mode for Teams, Discord, Zoom and similar apps: evens out loud and quiet speakers in a call.
 • A per-app mixer with live meters, volume sliders, mute and a leveling switch for each app.
 • Per-app rules: a custom target, voice mode, or excluding an app completely.
+• Works with Kindtools Quick Pair: see your apps and their leveling right in its tray panel (optional).
 
 Your own volumes are always given back: when you turn leveling off, when an app stops playing, when you exit, and even after a crash. The app never makes anything louder than your own slider.
 
@@ -48,6 +56,7 @@ Follows the default output device or one you pick
 Runs in the notification area, optional start with Windows
 Light and dark theme, accent color
 Six languages, follows your Windows language
+Optional: shows your apps in the Kindtools Quick Pair panel
 Free, no ads, no tracking
 
 **Search terms** (each line = one separate box in Partner Center, 7 boxes; copy line by line)
@@ -70,6 +79,13 @@ tray
 
 Każda aplikacja gra równie głośno, automatycznie: koniec z ryczącymi filmami i ledwo słyszalnymi rozmowami.
 
+**What's new in this version**
+
+• Reguły dla aplikacji przetrwają ich aktualizację (Discord, Slack i inne aplikacje, które każdą wersję instalują w nowym folderze).
+• Mniejsze zużycie procesora i baterii w tle.
+• Nowe ustawienie: pokazuj moje aplikacje w Kindtools Quick Pair. Tylko podgląd, tylko na tym komputerze; nic nie wychodzi do sieci.
+• Komunikaty zostają na ekranie, dopóki ich nie przeczytasz, przełącznik Uruchamiaj z Windows nie zawiesza już okna, a nazwy aplikacji są czytelniejsze.
+
 **Description**
 
 Kindtools Volume Leveler wyrównuje głośność aplikacji na bieżąco. Głośna gra, cichy film i odtwarzacz muzyki są prowadzone do jednej docelowej głośności, więc nie musisz sięgać po pokrętło przy każdej zmianie.
@@ -78,6 +94,7 @@ Kindtools Volume Leveler wyrównuje głośność aplikacji na bieżąco. Głośn
 • Tryb rozmów dla Teams, Discorda, Zooma i podobnych: wyrównuje głośnych i cichych rozmówców.
 • Mikser aplikacji z miernikami na żywo, suwakami głośności, wyciszeniem i przełącznikiem wyrównywania.
 • Reguły dla aplikacji: własny cel, tryb rozmów albo całkowite wykluczenie.
+• Współpracuje z Kindtools Quick Pair: Twoje aplikacje i ich wyrównywanie widać w jego panelu w zasobniku (opcjonalnie).
 
 Twoje ustawienia głośności zawsze wracają: po wyłączeniu wyrównywania, gdy aplikacja przestaje grać, przy zamknięciu, a nawet po awarii. Program nigdy nie podgłaśnia niczego ponad Twój suwak.
 
@@ -97,6 +114,7 @@ Domyślne urządzenie wyjściowe albo wybrane przez Ciebie
 Działa w obszarze powiadomień, opcjonalnie startuje z Windows
 Jasny i ciemny motyw, kolor akcentu
 Sześć języków, zgodnie z językiem Windows
+Opcjonalnie: Twoje aplikacje w panelu Kindtools Quick Pair
 Za darmo, bez reklam, bez śledzenia
 
 **Search terms**
@@ -119,6 +137,13 @@ audio
 
 Hält jede App automatisch gleich laut: keine plärrenden Videos und keine kaum hörbaren Anrufe mehr.
 
+**What's new in this version**
+
+• Regeln pro App bleiben nach App-Updates erhalten (Discord, Slack und andere Apps, die jede Version in einen neuen Ordner installieren).
+• Weniger CPU- und Akkuverbrauch im Hintergrund.
+• Neue Einstellung: meine Apps in Kindtools Quick Pair anzeigen. Nur Anzeige, nur auf diesem PC; nichts geht ins Netz.
+• Meldungen bleiben sichtbar, bis Sie sie gelesen haben, der Schalter „Mit Windows starten“ lässt das Fenster nicht mehr hängen, und App-Namen sind sauberer.
+
 **Description**
 
 Kindtools Volume Leveler gleicht die Lautstärke deiner Apps während der Wiedergabe aus. Ein lautes Spiel, ein leises Video und ein Musikplayer werden auf eine gemeinsame Ziellautstärke gebracht, damit du nicht bei jedem Wechsel zum Lautstärkeregler greifen musst.
@@ -127,6 +152,7 @@ Kindtools Volume Leveler gleicht die Lautstärke deiner Apps während der Wieder
 • Sprachmodus für Teams, Discord, Zoom und ähnliche Apps: gleicht laute und leise Sprecher in einem Anruf aus.
 • Ein App-Mixer mit Live-Pegeln, Lautstärkereglern, Stummschaltung und einem Ausgleichsschalter pro App.
 • Regeln pro App: eigenes Ziel, Sprachmodus oder komplett ausschließen.
+• Arbeitet mit Kindtools Quick Pair zusammen: Ihre Apps und ihr Ausgleich direkt in dessen Fenster im Infobereich (optional).
 
 Deine eigenen Lautstärken bekommst du immer zurück: beim Ausschalten des Ausgleichs, wenn eine App aufhört zu spielen, beim Beenden und sogar nach einem Absturz. Die App macht nie etwas lauter als deinen eigenen Regler.
 
@@ -146,6 +172,7 @@ Folgt dem Standard-Ausgabegerät oder einem gewählten Gerät
 Läuft im Infobereich, optional mit Windows starten
 Helles und dunkles Design, Akzentfarbe
 Sechs Sprachen, folgt deiner Windows-Sprache
+Optional: zeigt Ihre Apps im Fenster von Kindtools Quick Pair
 Kostenlos, ohne Werbung, ohne Tracking
 
 **Search terms**
@@ -168,6 +195,13 @@ volume
 
 Toutes vos applis au même volume, automatiquement : fini les vidéos qui hurlent et les appels inaudibles.
 
+**What's new in this version**
+
+• Les règles par application résistent aux mises à jour des applications (Discord, Slack et autres applications qui installent chaque version dans un nouveau dossier).
+• Moins de processeur et de batterie en arrière-plan.
+• Nouveau paramètre : afficher mes applications dans Kindtools Quick Pair. En lecture seule, uniquement sur cet ordinateur ; rien ne passe par le réseau.
+• Les messages restent affichés jusqu’à ce que vous les lisiez, l’option Démarrer avec Windows ne fige plus la fenêtre et les noms d’applications sont plus propres.
+
 **Description**
 
 Kindtools Volume Leveler égalise le volume de vos applications pendant la lecture. Un jeu bruyant, une vidéo trop faible et un lecteur de musique sont amenés vers un même volume cible : plus besoin de toucher au bouton du son à chaque changement.
@@ -176,6 +210,7 @@ Kindtools Volume Leveler égalise le volume de vos applications pendant la lectu
 • Mode appel vocal pour Teams, Discord, Zoom et applications similaires : équilibre les voix fortes et faibles d’un appel.
 • Un mélangeur par application avec vumètres en direct, curseurs de volume, sourdine et interrupteur de nivellement.
 • Règles par application : cible personnalisée, mode vocal ou exclusion complète.
+• Fonctionne avec Kindtools Quick Pair : vos applications et leur nivellement directement dans son panneau de la zone de notification (en option).
 
 Vos propres volumes vous sont toujours rendus : quand vous désactivez le nivellement, quand une appli arrête de jouer, à la fermeture et même après un plantage. L’application ne rend jamais rien plus fort que votre propre curseur.
 
@@ -195,6 +230,7 @@ Suit le périphérique de sortie par défaut ou celui que vous choisissez
 Fonctionne dans la zone de notification, démarrage avec Windows en option
 Thème clair et sombre, couleur d’accentuation
 Six langues, suit la langue de Windows
+En option : affiche vos applications dans le panneau de Kindtools Quick Pair
 Gratuit, sans publicité, sans pistage
 
 **Search terms**
@@ -217,6 +253,13 @@ son
 
 Todas tus apps al mismo volumen, automáticamente: se acabaron los vídeos atronadores y las llamadas inaudibles.
 
+**What's new in this version**
+
+• Las reglas por aplicación se conservan tras actualizar las aplicaciones (Discord, Slack y otras que instalan cada versión en una carpeta nueva).
+• Menos uso de CPU y batería en segundo plano.
+• Nuevo ajuste: mostrar mis aplicaciones en Kindtools Quick Pair. Solo lectura, solo en este equipo; nada sale a la red.
+• Los mensajes se quedan en pantalla hasta que los lees, la opción Iniciar con Windows ya no bloquea la ventana y los nombres de las aplicaciones son más limpios.
+
 **Description**
 
 Kindtools Volume Leveler iguala el volumen de tus aplicaciones mientras suenan. Un juego ruidoso, un vídeo bajo y un reproductor de música se llevan a un mismo volumen objetivo, para que no tengas que tocar el control de volumen cada vez que cambias.
@@ -225,6 +268,7 @@ Kindtools Volume Leveler iguala el volumen de tus aplicaciones mientras suenan. 
 • Modo de chat de voz para Teams, Discord, Zoom y similares: iguala a los interlocutores fuertes y suaves de una llamada.
 • Un mezclador por aplicación con medidores en directo, controles de volumen, silencio y un interruptor de nivelación.
 • Reglas por aplicación: objetivo propio, modo de voz o excluirla por completo.
+• Funciona con Kindtools Quick Pair: tus aplicaciones y su igualación directamente en su panel del área de notificación (opcional).
 
 Tus propios volúmenes siempre vuelven: al desactivar la nivelación, cuando una app deja de sonar, al salir e incluso tras un fallo. La aplicación nunca sube nada por encima de tu propio control.
 
@@ -244,6 +288,7 @@ Sigue el dispositivo de salida predeterminado o el que elijas
 Funciona en el área de notificación, inicio con Windows opcional
 Tema claro y oscuro, color de énfasis
 Seis idiomas, sigue el idioma de Windows
+Opcional: muestra tus aplicaciones en el panel de Kindtools Quick Pair
 Gratis, sin anuncios, sin rastreo
 
 **Search terms**
@@ -266,6 +311,13 @@ volume
 
 Ogni app allo stesso volume, automaticamente: basta video che urlano e chiamate che si sentono appena.
 
+**What's new in this version**
+
+• Le regole per app restano valide dopo gli aggiornamenti delle app (Discord, Slack e altre app che installano ogni versione in una nuova cartella).
+• Meno uso di CPU e batteria in background.
+• Nuova impostazione: mostra le mie app in Kindtools Quick Pair. Solo lettura, solo su questo computer; niente passa in rete.
+• I messaggi restano sullo schermo finché non li leggi, l’opzione Avvia con Windows non blocca più la finestra e i nomi delle app sono più puliti.
+
 **Description**
 
 Kindtools Volume Leveler livella il volume delle tue app mentre suonano. Un gioco rumoroso, un video troppo basso e un lettore musicale vengono portati verso un unico volume obiettivo, così non devi toccare la manopola del volume a ogni cambio.
@@ -274,6 +326,7 @@ Kindtools Volume Leveler livella il volume delle tue app mentre suonano. Un gioc
 • Modalità chat vocale per Teams, Discord, Zoom e app simili: equilibra chi parla forte e chi parla piano in una chiamata.
 • Un mixer per app con indicatori di livello in tempo reale, cursori del volume, muto e un interruttore di livellamento.
 • Regole per app: obiettivo personalizzato, modalità vocale o esclusione completa.
+• Funziona con Kindtools Quick Pair: le tue app e il loro livellamento direttamente nel suo pannello dell’area di notifica (opzionale).
 
 I tuoi volumi tornano sempre come prima: quando disattivi il livellamento, quando un’app smette di suonare, all’uscita e perfino dopo un arresto anomalo. L’app non alza mai nulla oltre il tuo cursore.
 
@@ -293,6 +346,7 @@ Segue il dispositivo di uscita predefinito o quello che scegli
 Funziona nell’area di notifica, avvio con Windows facoltativo
 Tema chiaro e scuro, colore principale
 Sei lingue, segue la lingua di Windows
+Opzionale: mostra le tue app nel pannello di Kindtools Quick Pair
 Gratis, senza pubblicità, senza tracciamento
 
 **Search terms**
