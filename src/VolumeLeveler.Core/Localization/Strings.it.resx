@@ -8,11 +8,18 @@
   <data name="About_CheckNow" xml:space="preserve"><value>Cerca aggiornamenti</value></data>
   <data name="About_Checking" xml:space="preserve"><value>Ricerca in corso…</value></data>
   <data name="About_Copyright" xml:space="preserve"><value>© 2026 {0}. Concesso in licenza con {1}.</value></data>
-  <data name="About_Download" xml:space="preserve"><value>Scarica</value></data>
+  <data name="About_Downloading" xml:space="preserve"><value>Download in corso… {0}%</value></data>
   <data name="About_EditionPortable" xml:space="preserve"><value>portatile</value></data>
   <data name="About_EditionStandard" xml:space="preserve"><value>standard</value></data>
   <data name="About_EditionStore" xml:space="preserve"><value>Microsoft Store</value></data>
+  <data name="About_InstallErrorDownload" xml:space="preserve"><value>Download non riuscito. Controlla la connessione a Internet e riprova.</value></data>
+  <data name="About_InstallErrorFolder" xml:space="preserve"><value>Impossibile scrivere nella cartella dell’app. Scarica la nuova versione dalla pagina della versione.</value></data>
+  <data name="About_InstallErrorOther" xml:space="preserve"><value>Impossibile installare l’aggiornamento. Scarica la nuova versione dalla pagina della versione.</value></data>
+  <data name="About_InstallErrorVerify" xml:space="preserve"><value>Il file non ha superato il controllo di sicurezza ed è stato eliminato. Scarica la nuova versione dalla pagina della versione.</value></data>
+  <data name="About_InstallRestart" xml:space="preserve"><value>Installa e riavvia</value></data>
+  <data name="About_Installing" xml:space="preserve"><value>Installazione…</value></data>
   <data name="About_License" xml:space="preserve"><value>Licenza</value></data>
+  <data name="About_OpenReleasePage" xml:space="preserve"><value>Apri la pagina della versione</value></data>
   <data name="About_Privacy" xml:space="preserve"><value>Informativa sulla privacy</value></data>
   <data name="About_ReportProblem" xml:space="preserve"><value>Segnala un problema</value></data>
   <data name="About_Skip" xml:space="preserve"><value>Salta questa versione</value></data>
@@ -54,8 +61,10 @@
   <data name="Audio_ErrorRetrying" xml:space="preserve"><value>Errore del sistema audio. Nuovo tentativo…</value></data>
   <data name="Balloon_HiddenText" xml:space="preserve"><value>Continua a livellare in background. Per uscire, fai clic destro sull’icona nell’area di notifica.</value></data>
   <data name="Balloon_HiddenTitle" xml:space="preserve"><value>Volume Leveler è ancora attivo</value></data>
-  <data name="Balloon_UpdateText" xml:space="preserve"><value>Fai clic qui per vedere le novità e scaricarla.</value></data>
+  <data name="Balloon_UpdateText" xml:space="preserve"><value>Fai clic qui per vedere le novità e installarla.</value></data>
   <data name="Balloon_UpdateTitle" xml:space="preserve"><value>Volume Leveler {0} è disponibile</value></data>
+  <data name="Balloon_UpdatedText" xml:space="preserve"><value>La versione {0} è installata.</value></data>
+  <data name="Balloon_UpdatedTitle" xml:space="preserve"><value>Volume Leveler aggiornato</value></data>
   <data name="Crash_Text" xml:space="preserve"><value>Volume Leveler ha riscontrato un problema imprevisto e verrà chiuso. I volumi delle tue app sono stati ripristinati.</value></data>
   <data name="Device_Default" xml:space="preserve"><value>Dispositivo di uscita predefinito</value></data>
   <data name="Device_DefaultNamed" xml:space="preserve"><value>Predefinito: {0}</value></data>

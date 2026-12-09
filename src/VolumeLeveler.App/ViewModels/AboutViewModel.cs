@@ -7,18 +7,25 @@ using Kindtools.Common.Updates;
 
 namespace VolumeLeveler.ViewModels;
 
-/// <summary>The About window: version, edition, links and the manual update check.</summary>
+/// <summary>Downloads, verifies and installs an update, then restarts the app (exe / portable build only).</summary>
+public delegate Task<UpdateInstallResult> InstallUpdate(UpdateInfo update, IProgress<double> progress, CancellationToken cancellationToken);
+
+/// <summary>The About window: version, edition, links, the manual update check and "Install and restart".</summary>
 public sealed partial class AboutViewModel : ObservableObject
 {
     private readonly UpdateChecker? _updates;
+    private readonly InstallUpdate? _install;
     private UpdateCheckResult? _result;
+    private UpdateInstallError? _installError;
 
     /// <param name="updates">Null in the Store build: the Store updates the app.</param>
-    public AboutViewModel(Version version, AppEdition edition, UpdateChecker? updates, UpdateCheckResult? lastResult = null)
+    /// <param name="install">Null in the Store build: only the release page is offered then.</param>
+    public AboutViewModel(Version version, AppEdition edition, UpdateChecker? updates, UpdateCheckResult? lastResult = null, InstallUpdate? install = null)
     {
         Version = version;
         Edition = edition;
         _updates = updates;
+        _install = edition == AppEdition.Store ? null : install;
         _result = lastResult?.Status == UpdateCheckStatus.UpdateAvailable ? lastResult : null;
     }
 
@@ -40,15 +47,34 @@ public sealed partial class AboutViewModel : ObservableObject
     public bool CanCheckForUpdates => _updates is not null;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(UpdateStatus))]
-    [NotifyCanExecuteChangedFor(nameof(CheckCommand))]
+    [NotifyPropertyChangedFor(nameof(UpdateStatus), nameof(CanInstall))]
+    [NotifyCanExecuteChangedFor(nameof(CheckCommand), nameof(InstallCommand))]
     private bool _isChecking;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UpdateStatus), nameof(CanInstall))]
+    [NotifyCanExecuteChangedFor(nameof(CheckCommand), nameof(InstallCommand), nameof(SkipCommand))]
+    private bool _isInstalling;
+
+    /// <summary>0…100 while downloading.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UpdateStatus))]
+    private double _installProgress;
+
+    /// <summary>The release has an exe to install and this build may replace itself.</summary>
+    public bool CanInstall => _install is not null && !IsInstalling && !IsChecking && AvailableUpdate?.CanInstall == true;
+
+    /// <summary>The last install attempt failed: the status explains why, the release page is the way out.</summary>
+    public bool InstallFailed => _installError is not null;
 
     public UpdateInfo? AvailableUpdate => _result?.Update;
 
     public bool HasUpdate => AvailableUpdate is not null;
 
-    public string UpdateStatus => IsChecking
+    public string UpdateStatus => IsInstalling
+        ? InstallProgress < 100 ? Strings.Format("About_Downloading", (int)InstallProgress) : Strings.Get("About_Installing")
+        : _installError is { } error ? InstallErrorText(error)
+        : IsChecking
         ? Strings.Get("About_Checking")
         : _result?.Status switch
         {
@@ -61,7 +87,15 @@ public sealed partial class AboutViewModel : ObservableObject
     /// <summary>The language changed.</summary>
     public void RefreshTexts() => OnPropertyChanged(string.Empty);
 
-    private bool CanCheck() => !IsChecking && _updates is not null;
+    public static string InstallErrorText(UpdateInstallError error) => error switch
+    {
+        UpdateInstallError.FolderNotWritable => Strings.Get("About_InstallErrorFolder"),
+        UpdateInstallError.Download or UpdateInstallError.Canceled => Strings.Get("About_InstallErrorDownload"),
+        UpdateInstallError.Verification => Strings.Get("About_InstallErrorVerify"),
+        _ => Strings.Get("About_InstallErrorOther"),
+    };
+
+    private bool CanCheck() => !IsChecking && !IsInstalling && _updates is not null;
 
     [RelayCommand(CanExecute = nameof(CanCheck))]
     private async Task CheckAsync()
@@ -70,6 +104,7 @@ public sealed partial class AboutViewModel : ObservableObject
         IsChecking = true;
         try
         {
+            _installError = null;
             _result = await _updates.CheckAsync(includeSkipped: true).ConfigureAwait(true);
         }
         finally
@@ -79,7 +114,33 @@ public sealed partial class AboutViewModel : ObservableObject
         }
     }
 
-    private bool CanSkip() => _result?.Update is not null;
+    /// <summary>"Install and restart": on success the app restarts, so the window just stays at "Installing…".</summary>
+    [RelayCommand(CanExecute = nameof(CanInstall))]
+    private async Task InstallAsync()
+    {
+        if (_install is null || AvailableUpdate is not { } update) return;
+        _installError = null;
+        InstallProgress = 0;
+        IsInstalling = true;
+        UpdateInstallResult result;
+        try
+        {
+            result = await _install(update, new Progress<double>(p => InstallProgress = Math.Clamp(p * 100, 0, 100)), CancellationToken.None).ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is IOException or System.Net.Http.HttpRequestException or InvalidOperationException or UnauthorizedAccessException)
+        {
+            result = new UpdateInstallResult(UpdateInstallError.Apply, ex.Message);
+        }
+
+        if (!result.Succeeded)
+        {
+            _installError = result.Error;
+            IsInstalling = false;
+            RaiseResult();
+        }
+    }
+
+    private bool CanSkip() => _result?.Update is not null && !IsInstalling;
 
     [RelayCommand(CanExecute = nameof(CanSkip))]
     private void Skip()
@@ -95,6 +156,9 @@ public sealed partial class AboutViewModel : ObservableObject
         OnPropertyChanged(nameof(AvailableUpdate));
         OnPropertyChanged(nameof(HasUpdate));
         OnPropertyChanged(nameof(UpdateStatus));
+        OnPropertyChanged(nameof(CanInstall));
+        OnPropertyChanged(nameof(InstallFailed));
         SkipCommand.NotifyCanExecuteChanged();
+        InstallCommand.NotifyCanExecuteChanged();
     }
 }

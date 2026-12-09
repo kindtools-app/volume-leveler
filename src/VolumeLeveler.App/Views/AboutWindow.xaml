@@ -53,10 +53,26 @@
                     <Button Grid.Column="1" Style="{StaticResource Button.Standard}" Margin="12,0,0,0"
                             Content="{svc:Tr About_CheckNow}" Command="{Binding CheckCommand}" />
                 </Grid>
-                <StackPanel Orientation="Horizontal" Margin="-6,6,0,0" Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVisibility}}">
-                    <Button Style="{StaticResource Button.Link}" Content="{svc:Tr About_Download}" Click="OnDownload" />
+                <ProgressBar Height="4" Margin="0,10,0,0" Minimum="0" Maximum="100" Value="{Binding InstallProgress, Mode=OneWay}"
+                             Visibility="{Binding IsInstalling, Converter={StaticResource BoolToVisibility}}"
+                             AutomationProperties.Name="{svc:Tr About_InstallRestart}">
+                    <ProgressBar.Template>
+                        <ControlTemplate TargetType="ProgressBar">
+                            <Grid>
+                                <Border x:Name="PART_Track" CornerRadius="2" Background="{DynamicResource Brush.Border}" />
+                                <Border x:Name="PART_Indicator" CornerRadius="2" Background="{DynamicResource Brush.Accent}" HorizontalAlignment="Left" />
+                            </Grid>
+                        </ControlTemplate>
+                    </ProgressBar.Template>
+                </ProgressBar>
+                <WrapPanel Margin="0,10,0,0" Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVisibility}}">
+                    <Button Style="{StaticResource Button.Standard}" Margin="0,0,6,0"
+                            Background="{DynamicResource Brush.Accent}" Foreground="{DynamicResource Brush.AccentText}"
+                            Content="{svc:Tr About_InstallRestart}" Command="{Binding InstallCommand}"
+                            Visibility="{Binding CanInstall, Converter={StaticResource BoolToVisibility}}" />
+                    <Button Style="{StaticResource Button.Link}" Content="{svc:Tr About_OpenReleasePage}" Click="OnDownload" />
                     <Button Style="{StaticResource Button.Link}" Content="{svc:Tr About_Skip}" Command="{Binding SkipCommand}" />
-                </StackPanel>
+                </WrapPanel>
             </StackPanel>
         </Border>
 

@@ -40,6 +40,9 @@ public partial class App : Application
     /// <summary>Single-instance object names used since 1.0 (a new version must still find an old running one).</summary>
     private const string InstanceId = @"Local\VolumeLeveler-5B0C8E61-0F2D-4E0A-9C55-93A4C3D1F7E2";
 
+    /// <summary>The exe as attached to GitHub releases (self-update of the exe / portable build).</summary>
+    private const string ExeAssetName = "VolumeLeveler.exe";
+
     /// <summary>Registry value under HKCU\…\Run (exe build) and TaskId in the MSIX manifest (Store build).</summary>
     private const string RunValueName = "VolumeLeveler";
     private const string StartupTaskId = "VolumeLevelerStartup";
@@ -53,6 +56,8 @@ public partial class App : Application
     private LevelerPipeHost? _pipeHost;
     private DemoMixer? _demoMixer;
     private bool _demo;
+    private bool _background;
+    private string? _updatedFrom;
     private MainViewModel? _viewModel;
     private MainWindow? _window;
     private TrayIcon? _tray;
@@ -80,7 +85,9 @@ public partial class App : Application
         bool exitRequested = HasArgument(e.Args, ExitArgument);
         _demo = HasArgument(e.Args, DemoArgument);
         string instance = InstanceId + (_demo ? ".Demo" : "");
-        _singleInstance = new SingleInstance(instance, instance + "-show", instance + "-exit");
+        // Started by a self-update: the old exe is still closing (restoring volumes), wait for it instead of signalling it.
+        _updatedFrom = UpdateInstaller.TryGetUpdatedFrom(e.Args, out var from) ? from : null;
+        _singleInstance = new SingleInstance(instance, instance + "-show", instance + "-exit", _updatedFrom is null ? default : TimeSpan.FromSeconds(20));
         if (!_singleInstance.IsFirstInstance || exitRequested)
         {
             if (!_singleInstance.IsFirstInstance)
@@ -100,7 +107,8 @@ public partial class App : Application
         bool migrated = !_demo && _location.MigrateFrom(DataFiles.ProfileDirectory, DataFiles.Settings, DataFiles.Journal);
         _log = new FileLog(_location.LogPath(DataFiles.Log));
         Shell.Log = Log;
-        _log.Write($"Starting Volume Leveler {AppVersion.ToString(3)} ({Edition}, data: {_location.SettingsDirectory}{(migrated ? ", settings copied from the old folder" : "")}{(_demo ? ", demo" : "")}).");
+        _log.Write($"Starting Volume Leveler {AppVersion.ToString(3)} ({Edition}, data: {_location.SettingsDirectory}{(migrated ? ", settings copied from the old folder" : "")}{(_demo ? ", demo" : "")}{(_updatedFrom is null ? "" : ", updated from " + _updatedFrom)}).");
+        if (!packaged && Environment.ProcessPath is { } exePath) _ = CleanUpAfterUpdateAsync(exePath);
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
         TaskScheduler.UnobservedTaskException += (_, args) =>
@@ -192,7 +200,41 @@ public partial class App : Application
             onExitRequested: () => Dispatcher.BeginInvoke(ExitApplication));
         _worker?.Start();
 
-        if (!packaged && !_demo) StartUpdateChecks();
+#if UPDATE_TEST
+        bool updateTest = Environment.GetEnvironmentVariable("KINDTOOLS_UPDATE_TEST_URL") is { Length: > 0 };
+#else
+        const bool updateTest = false;
+#endif
+        if (!packaged && (!_demo || updateTest)) StartUpdateChecks();
+        if (_updatedFrom is not null && !packaged)
+        {
+            _tray.ShowBalloon(Strings.Get("Balloon_UpdatedTitle"), Strings.Format("Balloon_UpdatedText", UpdateChecker.Format(AppVersion)));
+        }
+#if UPDATE_TEST
+        if (_updates is not null && HasArgument(e.Args, "--test-install-update"))
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, async () =>
+            {
+                // End-to-end test: the same path as clicking "Check for updates" and "Install and restart".
+                ShowAbout();
+                if (_aboutViewModel is not { } about) return;
+                await about.CheckCommand.ExecuteAsync(null);
+                Log($"Test: check done, can install={about.CanInstall}");
+                await about.InstallCommand.ExecuteAsync(null);
+                Log($"Test: install finished, failed={about.InstallFailed}, status={about.UpdateStatus}");
+            });
+        }
+
+        if (_updates is not null && HasArgument(e.Args, "--render-about-update"))
+        {
+            var checker = _updates;
+            _ = Task.Run(async () =>
+            {
+                var result = await checker.CheckAsync(includeSkipped: true);
+                await Dispatcher.InvokeAsync(() => _lastUpdate = result);
+            });
+        }
+#endif
 
         // Screenshot switches only work with --demo: they write a file wherever asked and must not touch real apps.
         foreach (var (option, show) in !_demo ? [] : new (string, Func<Window?>)[]
@@ -200,6 +242,9 @@ public partial class App : Application
             ("--render-main", () => { _window.Show(); return _window; }),
             ("--render-settings", () => { _viewModel.IsSettingsOpen = true; _window.Show(); return _window; }),
             ("--render-about", () => { ShowAbout(); return _aboutWindow; }),
+#if UPDATE_TEST
+            ("--render-about-update", () => { ShowAbout(); return _aboutWindow; }), // after the check above
+#endif
         })
         {
             int index = Array.FindIndex(e.Args, a => string.Equals(a, option, StringComparison.OrdinalIgnoreCase));
@@ -210,7 +255,7 @@ public partial class App : Application
             }
         }
 
-        bool background = HasArgument(e.Args, MinimizedArgument) || PackageInfo.WasLaunchedByStartupTask();
+        bool background = _background = HasArgument(e.Args, MinimizedArgument) || PackageInfo.WasLaunchedByStartupTask();
         if (background)
         {
             _viewModel.IsUiVisible = false;
@@ -256,7 +301,7 @@ public partial class App : Application
         if (_theme is null || Volatile.Read(ref _shutdownStarted) != 0) return;
         if (_aboutWindow is null)
         {
-            _aboutViewModel = new AboutViewModel(AppVersion, Edition, _updates, _lastUpdate);
+            _aboutViewModel = new AboutViewModel(AppVersion, Edition, _updates, _lastUpdate, PackageInfo.IsPackaged ? null : InstallUpdateAsync);
             _aboutWindow = new AboutWindow(_aboutViewModel, _theme.IsDark);
             _aboutWindow.Closed += (_, _) =>
             {
@@ -443,11 +488,20 @@ public partial class App : Application
         if (_viewModel is null) return;
         var http = _http = UpdateChecker.CreateHttpClient("VolumeLeveler", AppVersion);
         var vm = _viewModel;
+        var source = ReleaseSource.GitHub(AppLinks.RepositoryName);
+#if UPDATE_TEST
+        // Local end-to-end tests of the self-update only (built with -p:UpdateTest=true, never released).
+        if (Environment.GetEnvironmentVariable("KINDTOOLS_UPDATE_TEST_URL") is { Length: > 0 } testUrl)
+        {
+            source = ReleaseSource.LocalTest(AppLinks.RepositoryName, new Uri(testUrl));
+        }
+#endif
         _updates = new UpdateChecker(
-            AppLinks.RepositoryName,
-            ct => UpdateChecker.FetchLatestAsync(http, AppLinks.RepositoryName, ct),
+            source,
+            ct => UpdateChecker.FetchLatestAsync(http, source, ct),
             new SettingsUpdateState(() => vm.Settings, vm.Update),
-            AppVersion);
+            AppVersion,
+            ExeAssetName);
 
         // First look shortly after start (not during the sign-in rush), then the hourly tick checks whether a day has passed.
         _updateTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
@@ -470,6 +524,44 @@ public partial class App : Application
             Strings.Format("Balloon_UpdateTitle", UpdateChecker.Format(update.Version)),
             Strings.Get("Balloon_UpdateText"),
             ShowAbout);
+    }
+
+    /// <summary>"Install and restart" in the About window: download, verify, swap the exe, start it and exit.</summary>
+    private async Task<UpdateInstallResult> InstallUpdateAsync(UpdateInfo update, IProgress<double> progress, CancellationToken cancellationToken)
+    {
+        if (_updates is null || Environment.ProcessPath is not { } exePath || Volatile.Read(ref _shutdownStarted) != 0)
+        {
+            return new UpdateInstallResult(UpdateInstallError.NotAvailable);
+        }
+
+        using var http = UpdateInstaller.CreateHttpClient("VolumeLeveler", AppVersion);
+        var installer = new UpdateInstaller(update, _updates.Source, exePath, AppVersion, PackageInfo.IsPackaged, http);
+        Log($"Downloading update {UpdateChecker.Format(update.Version)}.");
+        var result = await installer.DownloadAndVerifyAsync(progress, cancellationToken);
+        Log($"Update download: {result}");
+        if (!result.Succeeded || Volatile.Read(ref _shutdownStarted) != 0) return result;
+
+        try { _viewModel?.SaveNow(); } catch (Exception ex) { Log($"Saving settings before the update failed: {ex.Message}"); }
+        var args = new List<string>();
+        if (_background) args.Add(MinimizedArgument);
+        if (_demo) args.Add(DemoArgument);
+        result = installer.ApplyAndRestart(args);
+        Log($"Update install: {result}");
+        if (result.Succeeded) ExitApplication(); // restores volumes; the new instance waits for the single-instance mutex
+        return result;
+    }
+
+    /// <summary>Removes what an earlier update left (the old exe, the download folder); retried while the old exe closes.</summary>
+    private async Task CleanUpAfterUpdateAsync(string exePath)
+    {
+        try
+        {
+            await UpdateInstaller.CleanUpAsync(exePath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
+        {
+            Log($"Cleaning up after an update failed: {ex.Message}");
+        }
     }
 
     // ---- Shutdown and errors --------------------------------------------------------------------------------------

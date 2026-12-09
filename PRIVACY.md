@@ -46,7 +46,10 @@ web request, GitHub sees your IP address and the app's name and version (for exa
 handling of this is described in the
 [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 
-If a newer version exists, the app only shows a notice with a link. It never downloads or installs anything by itself.
+If a newer version exists, the app shows a notice. Nothing is downloaded or installed until you click **Install and
+restart**. Then the app downloads the new exe and its checksum file (`SHA256SUMS.txt`) from the app's own release on
+GitHub, again as anonymous requests, checks that the exe is exactly the published file (SHA-256) before replacing
+itself, and restarts. You can also download the new version yourself from the release page.
 
 You can turn the check off in **Settings → General → Check for updates automatically**. The Microsoft Store version
 does not check at all: the Store updates it.

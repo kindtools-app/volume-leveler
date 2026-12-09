@@ -63,7 +63,7 @@ public class LocalizationTests
         var src = Path.Combine(RepoRoot(), "src");
         var literal = new Regex("\"([A-Z][A-Za-z]*_[A-Za-z0-9_]+)\"", RegexOptions.CultureInvariant);
         var markup = new Regex(@"svc:Tr ([A-Za-z0-9_]+)", RegexOptions.CultureInvariant);
-        var notKeys = new HashSet<string>(StringComparer.Ordinal) { "PART_ContentHost", "PART_Track", DataFiles.OverrideVariable };
+        var notKeys = new HashSet<string>(StringComparer.Ordinal) { "PART_ContentHost", "PART_Track", "PART_Indicator", "KINDTOOLS_UPDATE_TEST_URL", DataFiles.OverrideVariable };
         var missing = new List<string>();
         foreach (var file in Directory.EnumerateFiles(src, "*.*", SearchOption.AllDirectories)
                      .Where(f => (f.EndsWith(".cs", StringComparison.Ordinal) || f.EndsWith(".xaml", StringComparison.Ordinal))
