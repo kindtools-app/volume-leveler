@@ -101,6 +101,8 @@
   <data name="Settings_OpenFolder" xml:space="preserve"><value>Open settings folder</value></data>
   <data name="Settings_OpenLog" xml:space="preserve"><value>Open log</value></data>
   <data name="Settings_ResetLeveling" xml:space="preserve"><value>Reset leveling to defaults</value></data>
+  <data name="Settings_ShareStatus" xml:space="preserve"><value>Show my apps in other Kindtools apps</value></data>
+  <data name="Settings_ShareStatusHint" xml:space="preserve"><value>Lets Kindtools Quick Pair show the list of apps playing sound and their leveling. Only on this computer, only for your Windows account; nothing goes over the network.</value></data>
   <data name="Settings_StartWithWindows" xml:space="preserve"><value>Start with Windows</value></data>
   <data name="Settings_StartWithWindowsHint" xml:space="preserve"><value>Runs quietly in the notification area after sign-in.</value></data>
   <data name="Settings_Target" xml:space="preserve"><value>Target loudness</value></data>

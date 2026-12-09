@@ -50,6 +50,7 @@ public partial class App : Application
     private FileLog? _log;
     private DataLocation? _location;
     private AudioWorker? _worker;
+    private LevelerPipeHost? _pipeHost;
     private DemoMixer? _demoMixer;
     private bool _demo;
     private MainViewModel? _viewModel;
@@ -159,7 +160,14 @@ public partial class App : Application
             ShowUpdateSettings = !packaged,
             DataDirectory = _location.SettingsDirectory,
         };
-        if (_worker is not null) _worker.StatusUpdated += _viewModel.OnWorkerStatus;
+        if (_worker is not null)
+        {
+            _worker.StatusUpdated += _viewModel.OnWorkerStatus;
+            _pipeHost = new LevelerPipeHost(Log);
+            _worker.StatusUpdated += _pipeHost.OnWorkerStatus;
+            _viewModel.SharingChanged += ApplySharing;
+            ApplySharing();
+        }
         _viewModel.TrayStateChanged += UpdateTray;
         _viewModel.ThemeChanged += () => _theme.Apply(_viewModel.Settings.Theme);
         _viewModel.LanguageChanged += ApplyLanguage;
@@ -403,6 +411,14 @@ public partial class App : Application
     }
 
     /// <summary>DPI or resolution changed: the tray icon bitmap must be re-rendered at the new size.</summary>
+    /// <summary>Starts or stops sharing the status with other Kindtools apps, as set in Settings.</summary>
+    private void ApplySharing()
+    {
+        if (_pipeHost is null || _viewModel is null) return;
+        if (_viewModel.Settings.ShareWithKindtoolsApps) _pipeHost.Start(UpdateChecker.Format(AppVersion));
+        else _ = _pipeHost.StopAsync();
+    }
+
     private void OnDisplaySettingsChanged(object? sender, EventArgs e) => Dispatcher.BeginInvoke(() => _tray?.Rerender());
 
     /// <summary>The user picked another language in Settings: open windows and the tray switch at once.</summary>
@@ -465,6 +481,11 @@ public partial class App : Application
         if (_worker is not null)
         {
             _worker.StatusUpdated -= _viewModel!.OnWorkerStatus;
+            if (_pipeHost is not null)
+            {
+                _worker.StatusUpdated -= _pipeHost.OnWorkerStatus;
+                try { _pipeHost.StopAsync().Wait(TimeSpan.FromSeconds(1)); } catch (AggregateException ex) { Log($"Closing the pipe failed: {ex.InnerException?.Message}"); }
+            }
             if (!_worker.Stop(WorkerStopTimeout)) Log("Audio worker did not stop in time; the journal will restore volumes on next start.");
             _worker.Dispose();
         }

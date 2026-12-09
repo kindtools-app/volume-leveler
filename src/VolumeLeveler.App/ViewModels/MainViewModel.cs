@@ -187,6 +187,20 @@ public sealed partial class MainViewModel : ObservableObject
         set => Update(s => s with { CheckForUpdates = value });
     }
 
+    public bool ShareWithKindtoolsApps
+    {
+        get => _settings.ShareWithKindtoolsApps;
+        set
+        {
+            if (value == _settings.ShareWithKindtoolsApps) return;
+            Update(s => s with { ShareWithKindtoolsApps = value });
+            SharingChanged?.Invoke();
+        }
+    }
+
+    /// <summary>Raised when <see cref="ShareWithKindtoolsApps"/> changes.</summary>
+    public event Action? SharingChanged;
+
     public ThemeMode Theme
     {
         get => _settings.Theme;
@@ -300,6 +314,7 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(LevelNewApps));
         OnPropertyChanged(nameof(CloseToTray));
         OnPropertyChanged(nameof(CheckForUpdates));
+        OnPropertyChanged(nameof(ShareWithKindtoolsApps));
         OnPropertyChanged(nameof(Theme));
         OnPropertyChanged(nameof(Language));
         OnPropertyChanged(nameof(TargetText));

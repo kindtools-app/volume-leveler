@@ -101,6 +101,8 @@
   <data name="Settings_OpenFolder" xml:space="preserve"><value>Apri la cartella delle impostazioni</value></data>
   <data name="Settings_OpenLog" xml:space="preserve"><value>Apri il registro</value></data>
   <data name="Settings_ResetLeveling" xml:space="preserve"><value>Ripristina il livellamento predefinito</value></data>
+  <data name="Settings_ShareStatus" xml:space="preserve"><value>Mostra le mie app nelle altre app Kindtools</value></data>
+  <data name="Settings_ShareStatusHint" xml:space="preserve"><value>Consente a Kindtools Quick Pair di mostrare l’elenco delle app che riproducono audio e il loro livellamento. Solo su questo computer e solo per il tuo account Windows; niente passa in rete.</value></data>
   <data name="Settings_StartWithWindows" xml:space="preserve"><value>Avvia con Windows</value></data>
   <data name="Settings_StartWithWindowsHint" xml:space="preserve"><value>Rimane silenzioso nell’area di notifica dopo l’accesso.</value></data>
   <data name="Settings_Target" xml:space="preserve"><value>Volume obiettivo</value></data>

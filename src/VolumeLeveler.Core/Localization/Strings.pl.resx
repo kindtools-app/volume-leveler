@@ -101,6 +101,8 @@
   <data name="Settings_OpenFolder" xml:space="preserve"><value>Otwórz folder ustawień</value></data>
   <data name="Settings_OpenLog" xml:space="preserve"><value>Otwórz dziennik</value></data>
   <data name="Settings_ResetLeveling" xml:space="preserve"><value>Przywróć domyślne wyrównywanie</value></data>
+  <data name="Settings_ShareStatus" xml:space="preserve"><value>Pokazuj moje aplikacje w innych aplikacjach Kindtools</value></data>
+  <data name="Settings_ShareStatusHint" xml:space="preserve"><value>Pozwala Kindtools Quick Pair pokazać listę aplikacji odtwarzających dźwięk i ich wyrównywanie. Tylko na tym komputerze i tylko dla Twojego konta Windows; nic nie wychodzi do sieci.</value></data>
   <data name="Settings_StartWithWindows" xml:space="preserve"><value>Uruchamiaj z Windows</value></data>
   <data name="Settings_StartWithWindowsHint" xml:space="preserve"><value>Po zalogowaniu działa po cichu w obszarze powiadomień.</value></data>
   <data name="Settings_Target" xml:space="preserve"><value>Docelowa głośność</value></data>

@@ -101,6 +101,8 @@
   <data name="Settings_OpenFolder" xml:space="preserve"><value>Abrir carpeta de configuración</value></data>
   <data name="Settings_OpenLog" xml:space="preserve"><value>Abrir registro</value></data>
   <data name="Settings_ResetLeveling" xml:space="preserve"><value>Restablecer la nivelación</value></data>
+  <data name="Settings_ShareStatus" xml:space="preserve"><value>Mostrar mis aplicaciones en otras aplicaciones de Kindtools</value></data>
+  <data name="Settings_ShareStatusHint" xml:space="preserve"><value>Permite que Kindtools Quick Pair muestre la lista de aplicaciones que reproducen sonido y su nivelación. Solo en este equipo y solo para tu cuenta de Windows; nada sale a la red.</value></data>
   <data name="Settings_StartWithWindows" xml:space="preserve"><value>Iniciar con Windows</value></data>
   <data name="Settings_StartWithWindowsHint" xml:space="preserve"><value>Se ejecuta discretamente en el área de notificación tras iniciar sesión.</value></data>
   <data name="Settings_Target" xml:space="preserve"><value>Sonoridad objetivo</value></data>

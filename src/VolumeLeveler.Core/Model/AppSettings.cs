@@ -41,6 +41,9 @@ public sealed record AppSettings
 
     public DateTimeOffset? LastUpdateCheck { get; init; }
 
+    /// <summary>Let other Kindtools apps of this user (Quick Pair) see the Leveler's app list, read-only.</summary>
+    public bool ShareWithKindtoolsApps { get; init; } = true;
+
     /// <summary>A release the user chose to skip ("1.2.0"); newer ones are announced again.</summary>
     public string? SkippedVersion { get; init; }
 

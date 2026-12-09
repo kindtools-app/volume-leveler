@@ -1,6 +1,6 @@
 # Kindtools Volume Leveler – Privacy Policy
 
-Last updated: 8 December 2026
+Last updated: 9 December 2026
 
 Kindtools Volume Leveler is a small Windows utility by Kindtools. It does not collect, store or send any personal data.
 There are no accounts, no ads, no analytics and no telemetry.
@@ -26,6 +26,16 @@ also manage in Task Manager → Startup apps).
 
 To level volume, the app reads the loudness of each app's audio from Windows and changes that app's volume in the
 Windows mixer. The audio itself is never recorded, saved or sent: only a loudness number is computed, in memory.
+
+## Sharing with other Kindtools apps (on this computer only)
+
+So that Kindtools Quick Pair can show your apps and their leveling, Volume Leveler answers on a local named pipe
+(`Kindtools.VolumeLeveler.v1.<session>`). It is not a network connection: Windows lets only programs running under
+your own account, in your own Windows session, connect to it, and refuses connections from the network. What it
+shares is what you see in the Leveler's list: the output device name, and for each app its name, an id (the path of
+its program file), whether it is playing, leveled or muted, its volume and the current leveling in whole dB. No audio
+and no meter readings. Nothing can be changed through it. You can turn it off in Settings → "Show my apps in other
+Kindtools apps".
 
 ## The only internet connection: update check
 

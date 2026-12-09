@@ -101,6 +101,8 @@
   <data name="Settings_OpenFolder" xml:space="preserve"><value>Ouvrir le dossier des paramètres</value></data>
   <data name="Settings_OpenLog" xml:space="preserve"><value>Ouvrir le journal</value></data>
   <data name="Settings_ResetLeveling" xml:space="preserve"><value>Rétablir le nivellement par défaut</value></data>
+  <data name="Settings_ShareStatus" xml:space="preserve"><value>Afficher mes applications dans les autres applications Kindtools</value></data>
+  <data name="Settings_ShareStatusHint" xml:space="preserve"><value>Permet à Kindtools Quick Pair d’afficher la liste des applications qui émettent du son et leur nivellement. Uniquement sur cet ordinateur et pour votre compte Windows ; rien ne passe par le réseau.</value></data>
   <data name="Settings_StartWithWindows" xml:space="preserve"><value>Démarrer avec Windows</value></data>
   <data name="Settings_StartWithWindowsHint" xml:space="preserve"><value>S’exécute discrètement dans la zone de notification après la connexion.</value></data>
   <data name="Settings_Target" xml:space="preserve"><value>Intensité cible</value></data>

@@ -101,6 +101,8 @@
   <data name="Settings_OpenFolder" xml:space="preserve"><value>Einstellungsordner öffnen</value></data>
   <data name="Settings_OpenLog" xml:space="preserve"><value>Protokoll öffnen</value></data>
   <data name="Settings_ResetLeveling" xml:space="preserve"><value>Ausgleich zurücksetzen</value></data>
+  <data name="Settings_ShareStatus" xml:space="preserve"><value>Meine Apps in anderen Kindtools-Apps anzeigen</value></data>
+  <data name="Settings_ShareStatusHint" xml:space="preserve"><value>Erlaubt Kindtools Quick Pair, die Liste der Apps mit Ton und ihre Angleichung anzuzeigen. Nur auf diesem Computer und nur für Ihr Windows-Konto; nichts geht ins Netzwerk.</value></data>
   <data name="Settings_StartWithWindows" xml:space="preserve"><value>Mit Windows starten</value></data>
   <data name="Settings_StartWithWindowsHint" xml:space="preserve"><value>Läuft nach der Anmeldung unauffällig im Infobereich.</value></data>
   <data name="Settings_Target" xml:space="preserve"><value>Ziellautheit</value></data>

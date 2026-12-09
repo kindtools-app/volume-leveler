@@ -395,6 +395,14 @@
                         </StackPanel>
                     </CheckBox>
                 </Border>
+                <Border Style="{StaticResource Card}">
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShareWithKindtoolsApps}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Label}" Text="{svc:Tr Settings_ShareStatus}" />
+                            <TextBlock Style="{StaticResource Hint}" Text="{svc:Tr Settings_ShareStatusHint}" />
+                        </StackPanel>
+                    </CheckBox>
+                </Border>
 
                 <TextBlock Style="{StaticResource Section}" Text="{svc:Tr Settings_Excluded}" />
                 <Border Style="{StaticResource Card}">
