@@ -163,7 +163,7 @@ public partial class App : Application
         if (_worker is not null)
         {
             _worker.StatusUpdated += _viewModel.OnWorkerStatus;
-            _pipeHost = new LevelerPipeHost(Log);
+            _pipeHost = new LevelerPipeHost(Log, () => Dispatcher.BeginInvoke(ShowMainWindow));
             _worker.StatusUpdated += _pipeHost.OnWorkerStatus;
             _viewModel.SharingChanged += ApplySharing;
             ApplySharing();

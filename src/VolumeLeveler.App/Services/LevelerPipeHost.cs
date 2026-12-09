@@ -8,7 +8,7 @@ namespace VolumeLeveler.Services;
 
 /// <summary>
 /// Shares the Leveler's status, read-only, with other Kindtools apps of the same user in the same Windows session
-/// (Quick Pair's "Apps" section). Nothing can be changed through it yet. Turned on and off in Settings.
+/// (Quick Pair's "Apps" section). Nothing can be changed through it; the only other command shows the window. Turned on and off in Settings.
 /// </summary>
 internal sealed class LevelerPipeHost : IAsyncDisposable
 {
@@ -16,6 +16,7 @@ internal sealed class LevelerPipeHost : IAsyncDisposable
     private static readonly TimeSpan MinInterval = TimeSpan.FromMilliseconds(250);
 
     private readonly Action<string> _log;
+    private readonly Action _showWindow;
     private readonly Lock _lock = new();
     private PipeServer? _server;
     private LevelerStatus _current = new(false, null, []);
@@ -23,7 +24,12 @@ internal sealed class LevelerPipeHost : IAsyncDisposable
     private DateTime _lastSent;
     private int _sending;
 
-    public LevelerPipeHost(Action<string> log) => _log = log;
+    /// <param name="showWindow">Brings the main window to the front; called on a pool thread.</param>
+    public LevelerPipeHost(Action<string> log, Action showWindow)
+    {
+        _log = log;
+        _showWindow = showWindow;
+    }
 
     public bool IsRunning => _server is not null;
 
@@ -33,6 +39,11 @@ internal sealed class LevelerPipeHost : IAsyncDisposable
         var commands = new Dictionary<string, PipeCommandHandler>
         {
             [LevelerPipe.GetStatus] = (_, _) => Task.FromResult<object?>(Current),
+            [LevelerPipe.ShowWindow] = (_, _) =>
+            {
+                _showWindow();
+                return Task.FromResult<object?>(null);
+            },
         };
         _server = new PipeServer(
             SecurePipes.NameFor(LevelerPipe.App),
