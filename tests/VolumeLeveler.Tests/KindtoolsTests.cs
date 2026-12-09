@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using VolumeLeveler.Core.Localization;
@@ -262,6 +262,20 @@ public class UpdateCheckerTests
 
         _settings = _settings with { CheckForUpdates = false };
         Assert.False(checker.IsDue());
+    }
+
+    [Theory]
+    [InlineData("https://gist.github.com/x")]
+    [InlineData("https://github.com/someone-else/volume-leveler/releases/tag/v3")]
+    [InlineData("https://github.com/kindtools-app/volume-leveler/issues/1")]
+    [InlineData("https://user@github.com/kindtools-app/volume-leveler/releases/tag/v3")]
+    [InlineData("https://github.com:8443/kindtools-app/volume-leveler/releases/tag/v3")]
+    [InlineData("http://github.com/kindtools-app/volume-leveler/releases/tag/v3")]
+    public void Release_page_outside_this_repository_falls_back_to_the_releases_list(string url)
+    {
+        var info = UpdateChecker.Parse($$"""{"tag_name":"v3","html_url":"{{url}}"}""");
+        Assert.NotNull(info);
+        Assert.Equal(UpdateChecker.ReleasesPage, info!.PageUrl);
     }
 
     [Fact]

@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using VolumeLeveler.Core.Model;
 
 namespace VolumeLeveler.Core.Updates;
@@ -28,6 +28,9 @@ public sealed class UpdateChecker
     public const string LatestReleaseApi = "https://api.github.com/repos/" + Repository + "/releases/latest";
     public const string ReleasesPage = AppLinks.Releases;
     public static readonly TimeSpan Interval = TimeSpan.FromHours(24);
+
+    /// <summary>A release description is a few KB; anything much larger is not read.</summary>
+    public const long MaxResponseBytes = 1024 * 1024;
 
     private readonly Func<CancellationToken, Task<string?>> _fetchLatestJson;
     private readonly Func<AppSettings> _settings;
@@ -125,9 +128,12 @@ public sealed class UpdateChecker
                 return null;
             }
 
+            // Only a page of this app's own releases is opened; anything else falls back to the releases list.
             string page = root.TryGetProperty("html_url", out var url) && url.ValueKind == JsonValueKind.String
                 && Uri.TryCreate(url.GetString(), UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps
-                && (uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) || uri.Host.EndsWith(".github.com", StringComparison.OrdinalIgnoreCase))
+                && uri.IsDefaultPort && string.IsNullOrEmpty(uri.UserInfo)
+                && uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase)
+                && uri.AbsolutePath.StartsWith("/" + Repository + "/releases/", StringComparison.OrdinalIgnoreCase)
                     ? uri.AbsoluteUri
                     : ReleasesPage;
             return new UpdateInfo(version, page);

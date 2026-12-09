@@ -406,7 +406,7 @@ public partial class App : Application
     private void StartUpdateChecks()
     {
         if (_viewModel is null) return;
-        _http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+        _http = new HttpClient { Timeout = TimeSpan.FromSeconds(20), MaxResponseContentBufferSize = UpdateChecker.MaxResponseBytes };
         _http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("VolumeLeveler", AppVersion.ToString(3)));
         _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
         var vm = _viewModel;
