@@ -1,4 +1,4 @@
-﻿using System.Runtime.InteropServices;
+using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 using VolumeLeveler.Audio.Interop;
 using VolumeLeveler.Core.Localization;

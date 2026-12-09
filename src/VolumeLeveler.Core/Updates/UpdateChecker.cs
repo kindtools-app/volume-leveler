@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using VolumeLeveler.Core.Model;
 
 namespace VolumeLeveler.Core.Updates;

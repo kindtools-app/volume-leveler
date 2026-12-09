@@ -1,4 +1,4 @@
-﻿using VolumeLeveler.Core.Leveling;
+using VolumeLeveler.Core.Leveling;
 
 namespace VolumeLeveler.Core.Model;
 

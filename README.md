@@ -98,7 +98,7 @@ Command-line options:
 | `--minimized` | Start in the tray (used by start with Windows). |
 | `--exit` | Ask a running instance to restore all volumes and quit (handy for scripts and uninstallers). |
 | `--demo` | Made-up apps instead of the real ones (for screenshots). Runs next to a normal instance, touches no volumes and saves nothing. Language and theme come from the data folder, so combine it with `VOLUMELEVELER_DATA`. |
-| `--render-main <file.png>`, `--render-settings <file.png>`, `--render-about <file.png>` | Save a PNG of that window and exit (with `--demo` for documentation and Store screenshots). |
+| `--render-main <file.png>`, `--render-settings <file.png>`, `--render-about <file.png>` | Together with `--demo`: save a PNG of that window and exit (documentation and Store screenshots). Ignored without `--demo`. |
 
 To remove the app: turn off *Start with Windows*, exit it (all volumes are restored), and delete the exe with its `Data` folder (or `%LOCALAPPDATA%\VolumeLeveler`). The Store version uninstalls like any Store app.
 

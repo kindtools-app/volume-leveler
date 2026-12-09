@@ -168,7 +168,8 @@ public partial class App : Application
 
         if (!packaged && !_demo) StartUpdateChecks();
 
-        foreach (var (option, show) in new (string, Func<Window?>)[]
+        // Screenshot switches only work with --demo: they write a file wherever asked and must not touch real apps.
+        foreach (var (option, show) in !_demo ? [] : new (string, Func<Window?>)[]
         {
             ("--render-main", () => { _window.Show(); return _window; }),
             ("--render-settings", () => { _viewModel.IsSettingsOpen = true; _window.Show(); return _window; }),

@@ -1,4 +1,4 @@
-﻿namespace VolumeLeveler.Core.Model;
+namespace VolumeLeveler.Core.Model;
 
 /// <summary>
 /// Builds stable identities for applications. Rules are remembered by executable path; paths are
