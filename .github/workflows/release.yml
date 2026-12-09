@@ -29,7 +29,7 @@ jobs:
           $version = '${{ github.ref_name }}'.TrimStart('v')
           if (-not (Test-Path "dist/$version")) { throw "Tag ${{ github.ref_name }} does not match <Version> in Directory.Build.props" }
           "VERSION=$version" >> $env:GITHUB_ENV
-      - uses: actions/attest-build-provenance@v3
+      - uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             dist/${{ env.VERSION }}/VolumeLeveler.exe
