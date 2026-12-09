@@ -4,7 +4,13 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <Version>1.0.0</Version>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- Same exceptions as Quick Pair. CA1309: display sorting is intentionally culture aware. CA1822: members kept
+         instance-level for bindings and fakes. -->
+    <NoWarn>$(NoWarn);CA1309;CA1822</NoWarn>
+    <Deterministic>true</Deterministic>
+    <NeutralLanguage>en</NeutralLanguage>
+    <Version>1.0.1</Version>
     <Company>Kindtools</Company>
     <Product>Kindtools Volume Leveler</Product>
     <Copyright>© 2026 Kindtools. PolyForm Strict License 1.0.0.</Copyright>

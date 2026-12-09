@@ -71,7 +71,7 @@ public sealed class FakeSessionHandle(FakeSessionState state, FakeSessionSource 
 
     private FakeSessionState Guard()
     {
-        if (IsDisposed) throw new ObjectDisposedException("handle");
+        ObjectDisposedException.ThrowIf(IsDisposed, this);
         if (State.Failure is { } f) throw f;
         return State;
     }

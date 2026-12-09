@@ -57,20 +57,20 @@ public sealed class LevelMeter : FrameworkElement
     protected override Size MeasureOverride(Size availableSize) =>
         new(double.IsInfinity(availableSize.Width) ? 100 : availableSize.Width, 6);
 
-    protected override void OnRender(DrawingContext dc)
+    protected override void OnRender(DrawingContext drawingContext)
     {
         double w = ActualWidth, h = ActualHeight;
         if (w <= 0 || h <= 0) return;
         double r = h / 2;
-        dc.DrawRoundedRectangle(TrackBrush, null, new Rect(0, 0, w, h), r, r);
-        DrawBar(dc, InputBrush, InputValue, w, h, r);
-        DrawBar(dc, BarBrush, Value, w, h, r);
+        drawingContext.DrawRoundedRectangle(TrackBrush, null, new Rect(0, 0, w, h), r, r);
+        DrawBar(drawingContext, InputBrush, InputValue, w, h, r);
+        DrawBar(drawingContext, BarBrush, Value, w, h, r);
     }
 
-    private static void DrawBar(DrawingContext dc, Brush brush, double value, double w, double h, double r)
+    private static void DrawBar(DrawingContext drawingContext, Brush brush, double value, double w, double h, double r)
     {
         if (!double.IsFinite(value) || value <= 0.002) return;
         double width = Math.Max(h, Math.Min(1, value) * w);
-        dc.DrawRoundedRectangle(brush, null, new Rect(0, 0, width, h), r, r);
+        drawingContext.DrawRoundedRectangle(brush, null, new Rect(0, 0, width, h), r, r);
     }
 }

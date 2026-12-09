@@ -22,7 +22,7 @@ public sealed class IconCache
         return image;
     }
 
-    private static ImageSource? Extract(string executablePath)
+    private static BitmapSource? Extract(string executablePath)
     {
         try
         {

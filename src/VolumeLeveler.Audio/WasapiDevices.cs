@@ -111,7 +111,7 @@ internal sealed class WasapiDeviceManager : IDisposable
             }
             finally
             {
-                NativeMethods.PropVariantClear(ref pv);
+                _ = NativeMethods.PropVariantClear(ref pv);
             }
         }
         finally

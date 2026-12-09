@@ -94,7 +94,12 @@ internal sealed class WasapiSession : IAudioSession
         try
         {
             Check(control.GetSessionInstanceIdentifier(out IntPtr idPtr));
-            string id = ProcessInfo.TakeCoTaskString(idPtr) ?? throw new COMException("No session id");
+            string? id = ProcessInfo.TakeCoTaskString(idPtr);
+            if (id is null)
+            {
+                ReleaseQuietly(control);
+                return null;
+            }
 
             // AUDCLNT_S_NO_SINGLE_PROCESS (a success code) is returned for cross-process sessions;
             // the pid is still the creator's.

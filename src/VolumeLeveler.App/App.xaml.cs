@@ -22,6 +22,7 @@ using VolumeLeveler.Views;
 namespace VolumeLeveler;
 
 /// <summary>Composition root: wires the audio worker, view-models, tray icon, theme, language and update checks.</summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001", Justification = "Disposed in ShutdownServices when the app exits.")]
 public partial class App : Application
 {
     /// <summary>"VolumeLeveler.exe --exit" asks a running instance to restore volumes and quit.</summary>

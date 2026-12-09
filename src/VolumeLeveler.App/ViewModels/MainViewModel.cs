@@ -19,6 +19,7 @@ public sealed record DeviceOption(string? Id, string Name)
 }
 
 /// <summary>An entry of a settings drop-down (theme, language).</summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1716", Justification = "C# only; never used from VB.")]
 public sealed record Option<T>(T Value, string Label)
 {
     public override string ToString() => Label;
