@@ -23,8 +23,8 @@ public sealed record AudioStatus(
 /// </summary>
 public sealed class AudioWorker : IMixerController, IDisposable
 {
-    /// <summary>Target polling period (~33 Hz).</summary>
-    public static readonly TimeSpan TickInterval = TimeSpan.FromMilliseconds(30);
+    /// <summary>Polling period while leveling or showing meters (~33 Hz); slower when idle, see <see cref="TickPolicy"/>.</summary>
+    public static readonly TimeSpan TickInterval = TickPolicy.Fast;
 
     private static readonly TimeSpan DeviceCheckInterval = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(2);
@@ -52,6 +52,19 @@ public sealed class AudioWorker : IMixerController, IDisposable
         _thread = new Thread(Run) { Name = "Audio worker", IsBackground = true };
         _thread.SetApartmentState(ApartmentState.MTA);
     }
+
+    /// <summary>The window shows live meters: keep polling fast even when nothing is leveled.</summary>
+    public bool WindowVisible
+    {
+        get => _windowVisible;
+        set
+        {
+            _windowVisible = value;
+            if (value) SafeWake();
+        }
+    }
+
+    private volatile bool _windowVisible = true;
 
     /// <summary>Raised on the worker thread after every tick.</summary>
     public event Action<AudioStatus>? StatusUpdated;
@@ -118,6 +131,7 @@ public sealed class AudioWorker : IMixerController, IDisposable
         var clock = Stopwatch.StartNew();
         TimeSpan lastDeviceCheck = TimeSpan.Zero;
         TimeSpan nextRetry = TimeSpan.Zero;
+        TimeSpan interval = TickInterval;
         try
         {
             while (!_stopRequested)
@@ -161,6 +175,7 @@ public sealed class AudioWorker : IMixerController, IDisposable
 
                     var snapshot = _core?.Tick(clock.Elapsed.TotalSeconds) ?? MixerSnapshot.Empty;
                     Publish(snapshot);
+                    interval = TickPolicy.IntervalFor(snapshot, _windowVisible);
                 }
                 catch (Exception e)
                 {
@@ -174,7 +189,7 @@ public sealed class AudioWorker : IMixerController, IDisposable
                     Publish(MixerSnapshot.Empty);
                 }
 
-                TimeSpan wait = TickInterval - (clock.Elapsed - tickStart);
+                TimeSpan wait = interval - (clock.Elapsed - tickStart);
                 if (wait > TimeSpan.Zero) _wake.WaitOne(wait);
             }
         }

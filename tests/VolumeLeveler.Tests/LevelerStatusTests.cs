@@ -43,3 +43,20 @@ public class LevelerStatusTests
         Assert.Equal(0, status.Apps[0].GainDb);
     }
 }
+
+public class TickPolicyTests
+{
+    private static AppSnapshot App(bool active, bool leveling) =>
+        new("a", "a", null, false, 1, active, 1, 1, false, -10, -10, -20, 0, leveling, false, new AppRule { AppKey = "a" });
+
+    [Fact]
+    public void Polls_fast_only_when_needed()
+    {
+        Assert.Equal(TickPolicy.Fast, TickPolicy.IntervalFor(MixerSnapshot.Empty, windowVisible: true));
+        Assert.Equal(TickPolicy.Idle, TickPolicy.IntervalFor(MixerSnapshot.Empty, windowVisible: false));
+        Assert.Equal(TickPolicy.Fast, TickPolicy.IntervalFor(new MixerSnapshot("d", true, [App(true, true)]), false));
+        Assert.Equal(TickPolicy.Idle, TickPolicy.IntervalFor(new MixerSnapshot("d", true, [App(false, true)]), false));
+        Assert.Equal(TickPolicy.Idle, TickPolicy.IntervalFor(new MixerSnapshot("d", true, [App(true, false)]), false));
+        Assert.Equal(TickPolicy.Idle, TickPolicy.IntervalFor(new MixerSnapshot("d", false, [App(true, true)]), false));
+    }
+}

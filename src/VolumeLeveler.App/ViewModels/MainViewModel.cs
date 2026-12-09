@@ -107,8 +107,23 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Raised after the user picked another language; the app switches <see cref="Strings.Culture"/>.</summary>
     public event Action? LanguageChanged;
 
-    /// <summary>When false (window hidden) meters are not updated, saving CPU.</summary>
-    public bool IsUiVisible { get; set; } = true;
+    /// <summary>When false (window hidden) meters are not updated and the UI gets at most one status a second.</summary>
+    public bool IsUiVisible
+    {
+        get => _uiVisible;
+        set
+        {
+            if (_uiVisible == value) return;
+            _uiVisible = value;
+            UiVisibilityChanged?.Invoke(value);
+        }
+    }
+
+    /// <summary>Raised when <see cref="IsUiVisible"/> changes (the worker polls slower while hidden and idle).</summary>
+    public event Action<bool>? UiVisibilityChanged;
+
+    private volatile bool _uiVisible = true;
+    private long _lastScheduledTicks;
 
     /// <summary>Exe / portable build only: the Store updates the app itself.</summary>
     public bool ShowUpdateSettings { get; init; } = true;
@@ -371,8 +386,14 @@ public sealed partial class MainViewModel : ObservableObject
     public void OnWorkerStatus(AudioStatus status)
     {
         Volatile.Write(ref _pendingStatus, status);
+        long now = Environment.TickCount64;
+        // Hidden window: the UI only needs errors and the device list, so wake it at most once a second.
+        if (!_uiVisible && now - Interlocked.Read(ref _lastScheduledTicks) < 1000) return;
         if (Interlocked.Exchange(ref _applyScheduled, 1) == 0 && !_dispatcher.HasShutdownStarted)
+        {
+            Interlocked.Exchange(ref _lastScheduledTicks, now);
             _dispatcher.BeginInvoke(DispatcherPriority.Background, ApplyPendingStatus);
+        }
     }
 
     private void ApplyPendingStatus()
