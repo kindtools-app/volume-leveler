@@ -169,7 +169,7 @@ internal sealed class WasapiSession : IAudioSession
         try
         {
             if (Control.GetDisplayName(out IntPtr namePtr) >= 0)
-                sessionName = ProcessInfo.ResolveIndirectString(ProcessInfo.TakeCoTaskString(namePtr));
+                sessionName = ProcessInfo.ResolveIndirectString(ProcessInfo.TakeCoTaskString(namePtr), IsSystemSounds ? null : ExecutablePath);
         }
         catch (COMException)
         {

@@ -352,3 +352,27 @@ public class VolumeJournalTests : IDisposable
         Assert.Equal(0.75f, s2.Volume, 4);
     }
 }
+
+public class DisplayNamesTests
+{
+    [Theory]
+    [InlineData("Spotify", "Spotify")]
+    [InlineData("  Discord \t\n Canary ", "Discord Canary")]
+    [InlineData("Zoom‮exe.txt", "Zoomexe.txt")]
+    [InlineData("A​B\u0000C", "ABC")]
+    [InlineData("Łucja 音楽 🎵", "Łucja 音楽 🎵")]
+    [InlineData("‮​ ", null)]
+    [InlineData(null, null)]
+    public void Names_are_cleaned(string? input, string? expected) => Assert.Equal(expected, DisplayNames.Clean(input));
+
+    [Fact]
+    public void Long_names_are_capped()
+    {
+        var name = DisplayNames.Clean(new string('x', 500));
+        Assert.Equal(DisplayNames.MaxLength, name!.Length);
+        Assert.EndsWith("…", name);
+        var emoji = DisplayNames.Clean(string.Concat(Enumerable.Repeat("🎵", 100)));
+        Assert.True(emoji!.Length <= DisplayNames.MaxLength);
+        Assert.False(char.IsHighSurrogate(emoji[^2]));
+    }
+}

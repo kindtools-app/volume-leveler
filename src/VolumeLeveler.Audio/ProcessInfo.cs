@@ -85,17 +85,32 @@ public static class ProcessInfo
             return Path.GetFileNameWithoutExtension(p);
         });
 
-    /// <summary>Resolves "@%SystemRoot%\System32\AudioSrv.Dll,-202" style resource strings.</summary>
-    public static string? ResolveIndirectString(string? value)
+    /// <summary>
+    /// Resolves "@%SystemRoot%\System32\AudioSrv.Dll,-202" style resource strings. Any app can give its session such
+    /// a name, so only resources of Windows itself, of packages ("@{…}") or from the app's own folder are loaded.
+    /// </summary>
+    public static string? ResolveIndirectString(string? value, string? executablePath = null)
     {
         if (string.IsNullOrWhiteSpace(value)) return null;
         if (!value.StartsWith('@')) return value;
+        if (!IsTrustedResource(value[1..], executablePath)) return null;
         var buffer = new char[1024];
         int hr = NativeMethods.SHLoadIndirectString(value, buffer, (uint)buffer.Length, IntPtr.Zero);
         if (hr != 0) return null;
         int len = Array.IndexOf(buffer, '\0');
         string s = new(buffer, 0, len < 0 ? buffer.Length : len);
         return string.IsNullOrWhiteSpace(s) ? null : s;
+    }
+
+    private static bool IsTrustedResource(string reference, string? executablePath)
+    {
+        if (reference.StartsWith('{')) return true; // package resource (ms-resource), resolved by Windows from the package
+        string file = Environment.ExpandEnvironmentVariables(reference.Split(',')[0].Trim().Trim('"'));
+        if (file.Length == 0 || file.Contains("..", StringComparison.Ordinal)) return false;
+        string windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        if (windows.Length > 0 && file.StartsWith(windows.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)) return true;
+        string? appDir = string.IsNullOrEmpty(executablePath) ? null : Path.GetDirectoryName(executablePath);
+        return appDir is not null && file.StartsWith(appDir.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
     }
 
     internal static string? TakeCoTaskString(IntPtr p)

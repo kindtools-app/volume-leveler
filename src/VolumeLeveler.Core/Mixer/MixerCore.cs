@@ -280,7 +280,7 @@ public sealed class MixerCore : IDisposable
             isSystem = handle.IsSystemSounds;
             exePath = handle.ExecutablePath;
             key = AppKeys.For(isSystem, exePath, isSystem || exePath is not null ? null : handle.ProcessName);
-            displayName = handle.DisplayName;
+            displayName = DisplayNames.Clean(handle.DisplayName) ?? "";
             volume = ClampVolume(handle.GetVolume());
             muted = handle.GetMute();
             alive = handle.IsProcessAlive();
