@@ -25,7 +25,7 @@ Free, no ads, no tracking. By [Kindtools](https://kindtools-app.github.io) · [S
 - **Languages:** English, Polish, German, French, Spanish and Italian. The Windows display language is used by default; Settings → Language switches immediately.
 - **About window** (tray menu → *About*, or Settings → About): version and edition, update check, Ko-fi, license and privacy policy (both readable offline).
 - **Where settings live** (`settings.json`, the crash journal `volume-journal.json` and the log `log.txt`):
-  - portable: the `Data` folder next to `VolumeLeveler.exe`, whenever the app may write there. The first portable start copies existing settings from `%LOCALAPPDATA%\VolumeLeveler` (nothing is deleted);
+  - portable: the `Data` folder next to `VolumeLeveler.exe`, when that folder exists and can be written (the portable zip includes it; create an empty `Data` folder to make the plain exe portable). The first portable start copies existing settings from `%LOCALAPPDATA%\VolumeLeveler` (nothing is deleted);
   - exe in a read-only folder (e.g. Program Files): `%LOCALAPPDATA%\VolumeLeveler`;
   - Microsoft Store version: the app's own data folder managed by Windows;
   - `VOLUMELEVELER_DATA=<folder>` overrides all of the above (a separate test profile).
@@ -36,7 +36,7 @@ Works on Windows 10 (1809+) and Windows 11, x64.
 
 ## How leveling works
 
-1. About 33 times a second, the app reads each audio session's peak meter (`IAudioMeterInformation`). On Windows this meter measures the app's own signal *before* its volume slider is applied, so leveling does not chase its own output. I measured this on the dev machine: a test tone read −20.8 dBFS at both 100 % and 25 % volume.
+1. About 33 times a second (4 times a second while the window is hidden and nothing is being leveled, to save battery), the app reads each audio session's peak meter (`IAudioMeterInformation`). On Windows this meter measures the app's own signal *before* its volume slider is applied, so leveling does not chase its own output. I measured this on the dev machine: a test tone read −20.8 dBFS at both 100 % and 25 % volume.
 2. Each app has a **loudness estimate**: an exponentially smoothed mean-square of those peaks. Sessions of the same executable are combined, using the loudest one.
 3. A **silence gate** (default −50 dBFS) freezes both the estimate and the gain whenever the audio is quieter than the gate. Pauses, breathing and noise floors are never turned up, so there is no "pumping".
 4. The desired gain is `target − loudness`, clamped to `[−max cut, +max boost]`. The gain moves toward it with **attack** (getting quieter, fast) and **release** (getting louder, slow) time constants:
@@ -137,7 +137,9 @@ Texts live in `tools\strings\strings_table.py` (all six languages side by side);
 - **Call participants are not separated** (see above).
 - **Loudness is estimated from peak meters**, not a true LUFS measurement of the audio, because Windows does not give other processes the audio samples. It is accurate enough for leveling but not for mastering.
 - **One volume per app.** Sessions of the same executable are leveled together. Their relative balance from the Windows mixer is kept.
-- **The leveler sees audio up to ~30 ms late,** because the meter is polled. A sudden very loud burst may be audible for a moment before it is turned down.
+- **The leveler sees audio up to ~30 ms late,** because the meter is polled (up to 250 ms when nothing was playing and the window is hidden). A sudden very loud burst may be audible for a moment before it is turned down.
+- **A browser is one app.** All tabs of Chrome, Edge or Firefox share one audio session, so the leveler evens out the browser as a whole, not single tabs.
+- **Leveled apps play below their sliders** (by up to *max boost*, 6 dB by default; see "How leveling works"). On the first start this can look as if everything got a bit quieter.
 - **Restricted processes.** A few protected or elevated processes may hide their executable path. They are then identified by process name and shown with a generic icon.
 - **Only output devices are handled** (render endpoints). Microphones are not leveled.
 - **The crash journal can be fooled.** If you lowered an app's volume yourself *after* a crash and before the next start, the journal restores the older, higher value.

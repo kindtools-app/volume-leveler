@@ -13,11 +13,11 @@ There are no accounts, no ads, no analytics and no telemetry.
 - **A volume journal** (`volume-journal.json`): the volume each app had before the leveler changed it, so it can be
   put back after a crash or power loss. It is emptied when the app exits normally.
 - **A log file** (`log.txt`) with technical messages, used only to diagnose problems. It may contain the names of
-  your audio devices and apps. It is never sent anywhere. You can open it from Settings → About.
+  your audio devices and apps. It is never sent anywhere. You can open it from Settings.
 
 All three files are kept in the same folder:
 
-- portable version: the `Data` folder next to `VolumeLeveler.exe`;
+- portable version (a `Data` folder next to `VolumeLeveler.exe`, as in the portable zip): that folder;
 - otherwise: `%LOCALAPPDATA%\VolumeLeveler` (Microsoft Store version: the app's own data folder managed by Windows).
 
 **Start with Windows**, when you turn it on, adds a value in
