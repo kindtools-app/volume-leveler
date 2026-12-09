@@ -1,4 +1,4 @@
-namespace VolumeLeveler.Core.Model;
+﻿namespace VolumeLeveler.Core.Model;
 
 /// <summary>
 /// Builds stable identities for applications. Rules are remembered by executable path; paths are
@@ -101,7 +101,7 @@ public static class AppKeys
     /// <summary>File name of the executable (e.g. "Discord.exe"), or the process name for pseudo keys.</summary>
     public static string FileNameOf(string key)
     {
-        if (key == SystemSounds) return "System sounds";
+        if (key == SystemSounds) return Localization.Strings.Get("App_SystemSounds");
         if (key.StartsWith(ProcessPrefix, StringComparison.Ordinal)) return key[ProcessPrefix.Length..];
         int slash = key.LastIndexOfAny(['\\', '/']);
         return slash >= 0 ? key[(slash + 1)..] : key;

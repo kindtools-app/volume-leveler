@@ -41,6 +41,7 @@
   <data name="App_Streams" xml:space="preserve"><value>Streams: {0}</value></data>
   <data name="App_SystemSounds" xml:space="preserve"><value>Systemklänge</value></data>
   <data name="App_SystemSoundsHint" xml:space="preserve"><value>Windows-Benachrichtigungstöne</value></data>
+  <data name="App_UnknownProcess" xml:space="preserve"><value>Prozess {0}</value></data>
   <data name="App_Unmute" xml:space="preserve"><value>Stummschaltung aufheben</value></data>
   <data name="App_Voice" xml:space="preserve"><value>Sprache</value></data>
   <data name="App_VoiceMode" xml:space="preserve"><value>Sprachchat-Modus</value></data>

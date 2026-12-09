@@ -41,6 +41,7 @@
   <data name="App_Streams" xml:space="preserve"><value>strumienie: {0}</value></data>
   <data name="App_SystemSounds" xml:space="preserve"><value>Dźwięki systemowe</value></data>
   <data name="App_SystemSoundsHint" xml:space="preserve"><value>Dźwięki powiadomień Windows</value></data>
+  <data name="App_UnknownProcess" xml:space="preserve"><value>Proces {0}</value></data>
   <data name="App_Unmute" xml:space="preserve"><value>Wyłącz wyciszenie</value></data>
   <data name="App_Voice" xml:space="preserve"><value>Rozmowa</value></data>
   <data name="App_VoiceMode" xml:space="preserve"><value>Tryb rozmów</value></data>

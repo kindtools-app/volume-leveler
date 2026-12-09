@@ -1,6 +1,7 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 using VolumeLeveler.Audio.Interop;
+using VolumeLeveler.Core.Localization;
 using VolumeLeveler.Core.Mixer;
 
 namespace VolumeLeveler.Audio;
@@ -174,11 +175,11 @@ internal sealed class WasapiSession : IAudioSession
         {
         }
 
-        if (IsSystemSounds) return sessionName ?? "System sounds";
+        if (IsSystemSounds) return sessionName ?? Strings.Get("App_SystemSounds");
         return sessionName
                ?? (ExecutablePath is { } p ? ProcessInfo.FriendlyNameForExecutable(p) : null)
                ?? ProcessName
-               ?? $"Process {ProcessId}";
+               ?? Strings.Format("App_UnknownProcess", ProcessId);
     }
 
     private IAudioSessionControl2 Control => _control ?? throw new ObjectDisposedException(nameof(WasapiSession));

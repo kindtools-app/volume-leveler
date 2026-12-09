@@ -41,6 +41,7 @@
   <data name="App_Streams" xml:space="preserve"><value>secuencias: {0}</value></data>
   <data name="App_SystemSounds" xml:space="preserve"><value>Sonidos del sistema</value></data>
   <data name="App_SystemSoundsHint" xml:space="preserve"><value>Sonidos de notificación de Windows</value></data>
+  <data name="App_UnknownProcess" xml:space="preserve"><value>Proceso {0}</value></data>
   <data name="App_Unmute" xml:space="preserve"><value>Activar sonido</value></data>
   <data name="App_Voice" xml:space="preserve"><value>Voz</value></data>
   <data name="App_VoiceMode" xml:space="preserve"><value>Modo chat de voz</value></data>
