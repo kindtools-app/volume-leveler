@@ -17,7 +17,10 @@ public static class AppKeys
     public static string ForProcessName(string processName) =>
         ProcessPrefix + (string.IsNullOrWhiteSpace(processName) ? "unknown" : processName.Trim());
 
-    /// <summary>Normalizes an executable path into a key. Returns null for unusable input.</summary>
+    /// <summary>
+    /// Normalizes an executable path into a key. Returns null for unusable input. Version numbers in the path are
+    /// replaced (see <see cref="StripVersion"/>), so an app keeps its rule when an update moves it to a new folder.
+    /// </summary>
     public static string? ForExecutable(string? path)
     {
         if (string.IsNullOrWhiteSpace(path)) return null;
@@ -25,15 +28,68 @@ public static class AppKeys
         if (p.StartsWith(@"\\?\UNC\", StringComparison.Ordinal)) p = @"\\" + p[8..];
         else if (p.StartsWith(@"\\?\", StringComparison.Ordinal)) p = p[4..];
         if (p.Length == 0) return null;
-        try
+        if (OperatingSystem.IsWindows())
         {
-            p = Path.GetFullPath(p);
+            try
+            {
+                p = Path.GetFullPath(p);
+            }
+            catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException or System.Security.SecurityException)
+            {
+                // Keep the trimmed text; still a stable identity.
+            }
         }
-        catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException or System.Security.SecurityException)
+        return StripVersion(p);
+    }
+
+    /// <summary>
+    /// Normalizes a stored key (settings or journal from an older version). Pseudo keys are kept as they are.
+    /// </summary>
+    public static string Normalize(string key) =>
+        string.IsNullOrEmpty(key) || IsPseudoKey(key) ? key : StripVersion(key);
+
+    /// <summary>
+    /// Replaces the version part of folders that change with every update:
+    /// <list type="bullet">
+    /// <item>Squirrel installers (Discord, Slack, …): <c>…\Discord\app-1.0.9187\Discord.exe</c> → <c>…\Discord\app-*\Discord.exe</c>;</item>
+    /// <item>MSIX / Store apps: <c>…\WindowsApps\MSTeams_24295.605.3225.8804_x64__8wekyb3d8bbwe\ms-teams.exe</c> →
+    /// <c>…\WindowsApps\MSTeams_8wekyb3d8bbwe\ms-teams.exe</c> (the package family name).</item>
+    /// </list>
+    /// </summary>
+    public static string StripVersion(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        var parts = path.Split('\\');
+        bool changed = false;
+        for (int i = 0; i < parts.Length - 1; i++)
         {
-            // Keep the trimmed text; still a stable identity.
+            string segment = parts[i];
+            if (segment.Length > 4 && segment.StartsWith("app-", StringComparison.OrdinalIgnoreCase) && IsVersion(segment[4..]))
+            {
+                parts[i] = "app-*";
+                changed = true;
+            }
+            else if (i > 0 && parts[i - 1].Equals("WindowsApps", StringComparison.OrdinalIgnoreCase)
+                     && segment.Split('_') is { Length: 5 } fields && fields[0].Length > 0 && IsVersion(fields[1]) && fields[4].Length > 0)
+            {
+                parts[i] = fields[0] + "_" + fields[4];
+                changed = true;
+            }
         }
-        return p;
+        return changed ? string.Join('\\', parts) : path;
+    }
+
+    private static bool IsVersion(string text)
+    {
+        var numbers = text.Split('.');
+        if (numbers.Length is < 2 or > 4) return false;
+        foreach (var n in numbers)
+        {
+            if (n.Length == 0) return false;
+            foreach (char c in n)
+                if (c is < '0' or > '9') return false;
+        }
+        return true;
     }
 
     /// <summary>Picks the best key for a session.</summary>
@@ -47,6 +103,7 @@ public static class AppKeys
     {
         if (key == SystemSounds) return "System sounds";
         if (key.StartsWith(ProcessPrefix, StringComparison.Ordinal)) return key[ProcessPrefix.Length..];
-        try { return Path.GetFileName(key); } catch (ArgumentException) { return key; }
+        int slash = key.LastIndexOfAny(['\\', '/']);
+        return slash >= 0 ? key[(slash + 1)..] : key;
     }
 }

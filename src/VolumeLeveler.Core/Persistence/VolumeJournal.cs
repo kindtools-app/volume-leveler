@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using VolumeLeveler.Core.Model;
 
 namespace VolumeLeveler.Core.Persistence;
@@ -31,6 +31,13 @@ public sealed class VolumeJournal
     public IReadOnlyDictionary<string, float> Entries => _entries;
 
     public static string KeyFor(string deviceId, string appKey) => deviceId + "|" + appKey;
+
+    /// <summary>"device|app" with the app part normalized like <see cref="AppKeys.Normalize"/> (journals from older versions).</summary>
+    private static string NormalizeKey(string key)
+    {
+        int bar = key.IndexOf('|', StringComparison.Ordinal);
+        return bar < 0 ? key : key[..(bar + 1)] + AppKeys.Normalize(key[(bar + 1)..]);
+    }
 
     public bool TryGet(string deviceId, string appKey, out float manualVolume) =>
         _entries.TryGetValue(KeyFor(deviceId, appKey), out manualVolume);
@@ -67,7 +74,7 @@ public sealed class VolumeJournal
             var data = JsonSerializer.Deserialize<Dictionary<string, float>>(text, Json.Options);
             if (data is null) return;
             foreach (var (k, v) in data)
-                if (!string.IsNullOrEmpty(k) && float.IsFinite(v)) _entries[k] = Math.Clamp(v, 0f, 1f);
+                if (!string.IsNullOrEmpty(k) && float.IsFinite(v)) _entries[NormalizeKey(k)] = Math.Clamp(v, 0f, 1f);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
         {

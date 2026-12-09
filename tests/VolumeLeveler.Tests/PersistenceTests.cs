@@ -198,6 +198,49 @@ public class AppKeysTests
         Assert.True(AppKeys.Comparer.Equals(@"C:\Users\ŁUCJA\A.EXE", @"c:\users\łucja\a.exe"));
     }
 
+    [Theory]
+    [InlineData(@"C:\Users\Ł\AppData\Local\Discord\app-1.0.9187\Discord.exe", @"C:\Users\Ł\AppData\Local\Discord\app-*\Discord.exe")]
+    [InlineData(@"C:\Users\Ł\AppData\Local\slack\app-4.41.105\slack.exe", @"C:\Users\Ł\AppData\Local\slack\app-*\slack.exe")]
+    [InlineData(@"C:\Program Files\WindowsApps\MSTeams_24295.605.3225.8804_x64__8wekyb3d8bbwe\ms-teams.exe", @"C:\Program Files\WindowsApps\MSTeams_8wekyb3d8bbwe\ms-teams.exe")]
+    [InlineData(@"C:\Program Files\WindowsApps\5319275A.WhatsAppDesktop_2.2450.6.0_x64__cv1g1gvanyjgm\WhatsApp.exe", @"C:\Program Files\WindowsApps\5319275A.WhatsAppDesktop_cv1g1gvanyjgm\WhatsApp.exe")]
+    [InlineData(@"C:\Program Files\app-store\app.exe", @"C:\Program Files\app-store\app.exe")]
+    [InlineData(@"C:\Games\app-1\game.exe", @"C:\Games\app-1\game.exe")]
+    [InlineData(@"C:\Tools\WindowsApps_like\x.exe", @"C:\Tools\WindowsApps_like\x.exe")]
+    [InlineData(@"C:\Program Files\Spotify\app-1.2.3.exe", @"C:\Program Files\Spotify\app-1.2.3.exe")]
+    public void Version_folders_are_replaced_so_updates_keep_rules(string path, string expected)
+    {
+        Assert.Equal(expected, AppKeys.StripVersion(path));
+        Assert.Equal(expected, AppKeys.Normalize(path));
+    }
+
+    [Fact]
+    public void Pseudo_keys_are_not_normalized()
+    {
+        Assert.Equal("#process:app-1.2", AppKeys.Normalize("#process:app-1.2"));
+        Assert.Equal(AppKeys.SystemSounds, AppKeys.Normalize(AppKeys.SystemSounds));
+    }
+
+    [Fact]
+    public void Old_rules_are_migrated_and_the_newest_wins()
+    {
+        var s = new AppSettings
+        {
+            Rules =
+            [
+                new AppRule { AppKey = @"C:\U\Discord\app-1.0.1\Discord.exe", Mode = LevelingMode.Normal },
+                new AppRule { AppKey = @"C:\U\Spotify\Spotify.exe", Excluded = true },
+                new AppRule { AppKey = @"C:\U\Discord\app-1.0.2\Discord.exe", Excluded = true },
+            ],
+        }.Sanitized();
+
+        Assert.Equal(2, s.Rules.Count);
+        Assert.Equal(@"C:\U\Spotify\Spotify.exe", s.Rules[0].AppKey);
+        var discord = s.Rules[1];
+        Assert.Equal(@"C:\U\Discord\app-*\Discord.exe", discord.AppKey);
+        Assert.True(discord.Excluded);
+        Assert.True(s.FindRule(@"C:\U\Discord\app-*\Discord.exe")!.Excluded);
+    }
+
     [Fact]
     public void Session_key_selection()
     {
@@ -274,6 +317,17 @@ public class VolumeJournalTests : IDisposable
         j.Load();
         Assert.Equal(0, j.Count);
         Assert.Single(log);
+    }
+
+    [Fact]
+    public void Journal_keys_from_older_versions_are_normalized_on_load()
+    {
+        string path = Path.Combine(_dir.Path, "journal.json");
+        File.WriteAllText(path, "{ \"dev|C:\\\\U\\\\Discord\\\\app-1.0.1\\\\Discord.exe\": 0.8 }");
+        var j = new VolumeJournal(path);
+        j.Load();
+        Assert.True(j.TryGet("dev", @"C:\U\Discord\app-*\Discord.exe", out float v));
+        Assert.Equal(0.8f, v, 4);
     }
 
     [Fact]

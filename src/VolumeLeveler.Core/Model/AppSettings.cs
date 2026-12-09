@@ -1,4 +1,4 @@
-using VolumeLeveler.Core.Leveling;
+﻿using VolumeLeveler.Core.Leveling;
 
 namespace VolumeLeveler.Core.Model;
 
@@ -94,14 +94,25 @@ public sealed record AppSettings
     {
         var p = BaseParameters;
         var rules = new List<AppRule>();
-        var seen = new HashSet<string>(AppKeys.Comparer);
-        foreach (var r in Rules ?? [])
+        var index = new Dictionary<string, (int Position, string OriginalKey)>(AppKeys.Comparer);
+        foreach (var original in Rules ?? [])
         {
-            if (r is null || string.IsNullOrWhiteSpace(r.AppKey) || !seen.Add(r.AppKey)) continue;
+            if (original is null || string.IsNullOrWhiteSpace(original.AppKey)) continue;
+            var r = original with { AppKey = AppKeys.Normalize(original.AppKey) };
+            if (index.TryGetValue(r.AppKey, out var existing))
+            {
+                // The same key twice (hand-edited file): the first one wins. Two version folders of one app from an
+                // older version (Discord's app-1.0.1 and app-1.0.2): the later one wins, rules are appended when created.
+                if (AppKeys.Comparer.Equals(existing.OriginalKey, original.AppKey)) continue;
+                rules.RemoveAt(existing.Position);
+                foreach (var key in index.Keys.ToList())
+                    if (index[key].Position > existing.Position) index[key] = (index[key].Position - 1, index[key].OriginalKey);
+            }
             double? t = r.TargetDb is { } td && double.IsFinite(td)
                 ? Math.Clamp(td, LevelerParameters.MinTargetDb, LevelerParameters.MaxTargetDb)
                 : null;
             var mode = Enum.IsDefined(r.Mode) ? r.Mode : LevelingMode.Normal;
+            index[r.AppKey] = (rules.Count, original.AppKey);
             rules.Add(r with { TargetDb = t, Mode = mode });
         }
         string? device = string.IsNullOrWhiteSpace(DeviceId) ? null : DeviceId;
