@@ -103,6 +103,7 @@ public partial class App : Application
             settings = new AppSettings() with { Language = settings.Language, Theme = settings.Theme, CheckForUpdates = false };
         }
         Strings.Culture = Strings.Resolve(settings.Language, _systemUiCulture);
+        _trayHintShown = settings.TrayHintShown;
 
         _theme = new ThemeManager(this);
         _theme.Apply(settings.Theme);
@@ -255,6 +256,7 @@ public partial class App : Application
     {
         if (_trayHintShown) return;
         _trayHintShown = true;
+        _viewModel?.Update(s => s with { TrayHintShown = true });
         _tray?.ShowBalloon(Strings.Get("Balloon_HiddenTitle"), Strings.Get("Balloon_HiddenText"), ShowMainWindow);
     }
 

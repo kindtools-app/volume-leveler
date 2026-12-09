@@ -28,6 +28,9 @@ public sealed record AppSettings
 
     public IReadOnlyList<AppRule> Rules { get; init; } = [];
 
+    /// <summary>The "still running in the notification area" balloon was shown once; it is not repeated.</summary>
+    public bool TrayHintShown { get; init; }
+
     /// <summary>UI language code ("pl", "de", …); empty follows the Windows display language.</summary>
     public string Language { get; init; } = "";
 
