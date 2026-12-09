@@ -140,7 +140,9 @@ public partial class App : Application
             if (journal.Count > 0) Log($"Volume journal has {journal.Count} entr{(journal.Count == 1 ? "y" : "ies")} from a previous run; they will be restored.");
             if (packaged)
             {
-                _startup = new PackagedStartupRegistration(StartupTaskId, Strings.Get);
+                var task = new PackagedStartupRegistration(StartupTaskId, Strings.Get);
+                task.Preload();
+                _startup = task;
             }
             else
             {
