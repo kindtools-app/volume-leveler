@@ -4,6 +4,9 @@
     <RootNamespace>VolumeLeveler.Core</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\external\kindtools-common\src\Kindtools.Common\Kindtools.Common.csproj" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="VolumeLeveler.Tests" />
   </ItemGroup>
 </Project>

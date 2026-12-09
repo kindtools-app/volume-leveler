@@ -6,6 +6,10 @@
   <Folder Name="/src/VolumeLeveler.App/">
     <Project Path="src/VolumeLeveler.App/VolumeLeveler.csproj" />
   </Folder>
+  <Folder Name="/external/">
+    <Project Path="external/kindtools-common/src/Kindtools.Common/Kindtools.Common.csproj" />
+    <Project Path="external/kindtools-common/src/Kindtools.Common.Windows/Kindtools.Common.Windows.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/VolumeLeveler.Tests/VolumeLeveler.Tests.csproj" />
   </Folder>

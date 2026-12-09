@@ -1,7 +1,5 @@
 ﻿using System.Globalization;
-using System.Net;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
@@ -9,12 +7,17 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using Kindtools.Common;
+using Kindtools.Common.Logging;
+using Kindtools.Common.Storage;
+using Kindtools.Common.Updates;
+using Kindtools.Common.Windows;
+using Kindtools.Common.Windows.Startup;
 using VolumeLeveler.Audio;
 using VolumeLeveler.Core;
 using VolumeLeveler.Core.Localization;
 using VolumeLeveler.Core.Model;
 using VolumeLeveler.Core.Persistence;
-using VolumeLeveler.Core.Updates;
 using VolumeLeveler.Services;
 using VolumeLeveler.ViewModels;
 using VolumeLeveler.Views;
@@ -30,6 +33,16 @@ public partial class App : Application
 
     /// <summary>"--demo": made-up apps for screenshots; runs next to a normal instance and changes nothing.</summary>
     public const string DemoArgument = "--demo";
+
+    /// <summary>"--minimized": started with Windows, stays in the tray.</summary>
+    public const string MinimizedArgument = "--minimized";
+
+    /// <summary>Single-instance object names used since 1.0 (a new version must still find an old running one).</summary>
+    private const string InstanceId = @"Local\VolumeLeveler-5B0C8E61-0F2D-4E0A-9C55-93A4C3D1F7E2";
+
+    /// <summary>Registry value under HKCU\…\Run (exe build) and TaskId in the MSIX manifest (Store build).</summary>
+    private const string RunValueName = "VolumeLeveler";
+    private const string StartupTaskId = "VolumeLevelerStartup";
 
     private static readonly TimeSpan WorkerStopTimeout = TimeSpan.FromSeconds(4);
 
@@ -57,9 +70,7 @@ public partial class App : Application
 
     private static Version AppVersion { get; } = Assembly.GetExecutingAssembly().GetName().Version ?? new Version(1, 0, 0);
 
-    private AppEdition Edition => PackageInfo.IsPackaged ? AppEdition.Store
-        : _location?.IsPortable == true ? AppEdition.Portable
-        : AppEdition.Standard;
+    private AppEdition Edition => PackageInfo.EditionFor(_location?.IsPortable == true);
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -67,7 +78,8 @@ public partial class App : Application
 
         bool exitRequested = HasArgument(e.Args, ExitArgument);
         _demo = HasArgument(e.Args, DemoArgument);
-        _singleInstance = new SingleInstance(_demo ? ".Demo" : "");
+        string instance = InstanceId + (_demo ? ".Demo" : "");
+        _singleInstance = new SingleInstance(instance, instance + "-show", instance + "-exit");
         if (!_singleInstance.IsFirstInstance || exitRequested)
         {
             if (!_singleInstance.IsFirstInstance)
@@ -83,11 +95,11 @@ public partial class App : Application
 
         // Portable (Data next to the exe), Store or per-user folder: decided before anything is logged or loaded.
         bool packaged = PackageInfo.IsPackaged;
-        _location = DataLocation.ForCurrentProcess(packaged);
-        bool migrated = !_demo && _location.MigrateFrom(DataLocation.ProfileDirectory);
-        _log = new FileLog(_location.LogFile);
+        _location = DataLocation.ForCurrentProcess(DataFiles.Options, packaged);
+        bool migrated = !_demo && _location.MigrateFrom(DataFiles.ProfileDirectory, DataFiles.Settings, DataFiles.Journal);
+        _log = new FileLog(_location.LogPath(DataFiles.Log));
         Shell.Log = Log;
-        _log.Write($"Starting Volume Leveler {AppVersion.ToString(3)} ({Edition}, data: {_location.Directory}{(migrated ? ", settings copied from the old folder" : "")}{(_demo ? ", demo" : "")}).");
+        _log.Write($"Starting Volume Leveler {AppVersion.ToString(3)} ({Edition}, data: {_location.SettingsDirectory}{(migrated ? ", settings copied from the old folder" : "")}{(_demo ? ", demo" : "")}).");
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
         TaskScheduler.UnobservedTaskException += (_, args) =>
@@ -96,7 +108,7 @@ public partial class App : Application
             args.SetObserved();
         };
 
-        var store = new SettingsStore(_location.SettingsFile, Log);
+        var store = new SettingsStore(_location.SettingsPath(DataFiles.Settings), Log);
         AppSettings settings = store.Load();
         if (_demo)
         {
@@ -122,17 +134,18 @@ public partial class App : Application
         }
         else
         {
-            var journal = new VolumeJournal(_location.JournalFile, Log);
+            var journal = new VolumeJournal(_location.SettingsPath(DataFiles.Journal), Log);
             journal.Load();
             if (journal.Count > 0) Log($"Volume journal has {journal.Count} entr{(journal.Count == 1 ? "y" : "ies")} from a previous run; they will be restored.");
             if (packaged)
             {
-                _startup = new PackagedStartupRegistration();
+                _startup = new PackagedStartupRegistration(StartupTaskId, Strings.Get);
             }
             else
             {
-                var runKey = new RunKeyStartupRegistration(Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "VolumeLeveler.exe"));
-                runKey.RepairIfMoved();
+                var runKey = new RunKeyStartupRegistration(
+                    Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "VolumeLeveler.exe"), RunValueName, MinimizedArgument, Strings.Get);
+                runKey.Repair();
                 _startup = runKey;
             }
 
@@ -144,14 +157,14 @@ public partial class App : Application
         _viewModel = new MainViewModel(settings, _demo ? null : store, mixer, _startup, icons, Log)
         {
             ShowUpdateSettings = !packaged,
-            DataDirectory = _location.Directory,
+            DataDirectory = _location.SettingsDirectory,
         };
         if (_worker is not null) _worker.StatusUpdated += _viewModel.OnWorkerStatus;
         _viewModel.TrayStateChanged += UpdateTray;
         _viewModel.ThemeChanged += () => _theme.Apply(_viewModel.Settings.Theme);
         _viewModel.LanguageChanged += ApplyLanguage;
 
-        _window = new MainWindow(_viewModel, _theme.IsDark) { LogFile = _location.LogFile };
+        _window = new MainWindow(_viewModel, _theme.IsDark) { LogFile = _location.LogPath(DataFiles.Log) };
         _window.HiddenToTray += OnHiddenToTray;
         _window.AboutRequested += ShowAbout;
 
@@ -185,7 +198,7 @@ public partial class App : Application
             }
         }
 
-        bool background = HasArgument(e.Args, RunKeyStartupRegistration.MinimizedArgument) || PackageInfo.WasLaunchedByStartupTask();
+        bool background = HasArgument(e.Args, MinimizedArgument) || PackageInfo.WasLaunchedByStartupTask();
         if (background)
         {
             _viewModel.IsUiVisible = false;
@@ -408,11 +421,13 @@ public partial class App : Application
     private void StartUpdateChecks()
     {
         if (_viewModel is null) return;
-        _http = new HttpClient { Timeout = TimeSpan.FromSeconds(20), MaxResponseContentBufferSize = UpdateChecker.MaxResponseBytes };
-        _http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("VolumeLeveler", AppVersion.ToString(3)));
-        _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
+        var http = _http = UpdateChecker.CreateHttpClient("VolumeLeveler", AppVersion);
         var vm = _viewModel;
-        _updates = new UpdateChecker(FetchLatestReleaseAsync, () => vm.Settings, vm.Update, AppVersion);
+        _updates = new UpdateChecker(
+            AppLinks.RepositoryName,
+            ct => UpdateChecker.FetchLatestAsync(http, AppLinks.RepositoryName, ct),
+            new SettingsUpdateState(() => vm.Settings, vm.Update),
+            AppVersion);
 
         // First look shortly after start (not during the sign-in rush), then the hourly tick checks whether a day has passed.
         _updateTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
@@ -422,14 +437,6 @@ public partial class App : Application
             await CheckForUpdatesInBackgroundAsync();
         };
         _updateTimer.Start();
-    }
-
-    private async Task<string?> FetchLatestReleaseAsync(CancellationToken cancellationToken)
-    {
-        using var response = await _http!.GetAsync(new Uri(UpdateChecker.LatestReleaseApi), cancellationToken).ConfigureAwait(false);
-        if (response.StatusCode == HttpStatusCode.NotFound) return null; // no release published yet
-        response.EnsureSuccessStatusCode();
-        return await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private async Task CheckForUpdatesInBackgroundAsync()

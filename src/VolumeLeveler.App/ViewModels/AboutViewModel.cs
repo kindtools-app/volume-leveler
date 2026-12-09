@@ -2,21 +2,10 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using VolumeLeveler.Core;
 using VolumeLeveler.Core.Localization;
-using VolumeLeveler.Core.Updates;
+using Kindtools.Common;
+using Kindtools.Common.Updates;
 
 namespace VolumeLeveler.ViewModels;
-
-public enum AppEdition
-{
-    /// <summary>Microsoft Store (MSIX) package.</summary>
-    Store,
-
-    /// <summary>Exe keeping its settings in the Data folder next to it.</summary>
-    Portable,
-
-    /// <summary>Exe keeping its settings in the user profile (e.g. installed under Program Files).</summary>
-    Standard,
-}
 
 /// <summary>The About window: version, edition, links and the manual update check.</summary>
 public sealed partial class AboutViewModel : ObservableObject

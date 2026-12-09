@@ -1,3 +1,4 @@
+using Kindtools.Common.Windows;
 using System.ComponentModel;
 using System.Reflection;
 using System.Windows;
@@ -101,7 +102,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (!Shell.Open(_viewModel.DataDirectory)) _viewModel.ShowNotice(Strings.Format("Error_OpenFolder", _viewModel.DataDirectory));
+        if (!Shell.OpenFolder(_viewModel.DataDirectory)) _viewModel.ShowNotice(Strings.Format("Error_OpenFolder", _viewModel.DataDirectory));
     }
 
     private void OnOpenLog(object sender, RoutedEventArgs e)

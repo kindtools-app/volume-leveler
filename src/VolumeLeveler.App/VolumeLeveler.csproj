@@ -36,5 +36,6 @@
   <ItemGroup>
     <ProjectReference Include="..\VolumeLeveler.Core\VolumeLeveler.Core.csproj" />
     <ProjectReference Include="..\VolumeLeveler.Audio\VolumeLeveler.Audio.csproj" />
+    <ProjectReference Include="..\..\external\kindtools-common\src\Kindtools.Common.Windows\Kindtools.Common.Windows.csproj" />
   </ItemGroup>
 </Project>

@@ -1,3 +1,4 @@
+using Kindtools.Common.Windows;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;

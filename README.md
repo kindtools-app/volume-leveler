@@ -107,6 +107,7 @@ To remove the app: turn off *Start with Windows*, exit it (all volumes are resto
 Requires the .NET 10 SDK on Windows.
 
 ```powershell
+git submodule update --init   # shared Kindtools code in external\kindtools-common
 dotnet build VolumeLeveler.slnx
 dotnet test tests\VolumeLeveler.Tests
 ./publish.ps1        # tests + dist\<version>\: exe, portable zip, MSIX, SHA256SUMS.txt
