@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -39,6 +39,7 @@ public sealed class ExcludedAppViewModel(string key, string name, IRelayCommand<
 public sealed partial class MainViewModel : ObservableObject
 {
     private static readonly TimeSpan SaveDelay = TimeSpan.FromMilliseconds(500);
+    private static readonly TimeSpan NoticeDuration = TimeSpan.FromSeconds(10);
 
     private readonly SettingsStore? _store;
     private readonly IStartupRegistration _startup;
@@ -46,6 +47,9 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly Action<string> _log;
     private readonly Dispatcher _dispatcher;
     private readonly DispatcherTimer _saveTimer;
+    private readonly DispatcherTimer _noticeTimer;
+    private string? _notice;
+    private string? _audioError;
     private readonly Dictionary<string, AppItemViewModel> _items = new(AppKeys.Comparer);
     private AppSettings _settings;
     private AudioStatus? _pendingStatus;
@@ -68,6 +72,8 @@ public sealed partial class MainViewModel : ObservableObject
         _dispatcher = Dispatcher.CurrentDispatcher;
         _saveTimer = new DispatcherTimer(DispatcherPriority.Background, _dispatcher) { Interval = SaveDelay };
         _saveTimer.Tick += (_, _) => SaveNow();
+        _noticeTimer = new DispatcherTimer(DispatcherPriority.Background, _dispatcher) { Interval = NoticeDuration };
+        _noticeTimer.Tick += (_, _) => ShowNotice(null);
         _startWithWindows = startup.IsEnabled;
         Devices.Add(new DeviceOption(null, Strings.Get("Device_Default")));
         _selectedDevice = Devices[0];
@@ -120,8 +126,11 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _statusText = "";
 
-    [ObservableProperty]
-    private string? _errorText;
+    /// <summary>
+    /// What the notice bar shows: a message about something the user just did (kept for <see cref="NoticeDuration"/>),
+    /// otherwise the audio worker's current problem.
+    /// </summary>
+    public string? ErrorText => _notice ?? _audioError;
 
     [ObservableProperty]
     private bool _hasApps;
@@ -224,12 +233,12 @@ public sealed partial class MainViewModel : ObservableObject
         try
         {
             _startup.SetEnabled(value);
-            if (ErrorText is not null && !value) ErrorText = null;
+            if (_notice is not null && !value) ShowNotice(null);
         }
         catch (InvalidOperationException e)
         {
             _log($"Changing start with Windows failed: {e.InnerException?.Message ?? e.Message}");
-            ErrorText = e.Message;
+            ShowNotice(e.Message);
         }
 
         bool actual = _startup.IsEnabled;
@@ -302,6 +311,15 @@ public sealed partial class MainViewModel : ObservableObject
         if (levelingChanged) TrayStateChanged?.Invoke();
     }
 
+    /// <summary>Shows a message about something the user did; it stays even while the audio worker reports status. Null hides it.</summary>
+    public void ShowNotice(string? text)
+    {
+        _noticeTimer.Stop();
+        _notice = string.IsNullOrWhiteSpace(text) ? null : text;
+        if (_notice is not null) _noticeTimer.Start();
+        OnPropertyChanged(nameof(ErrorText));
+    }
+
     public void SaveNow()
     {
         _saveTimer.Stop();
@@ -313,7 +331,7 @@ public sealed partial class MainViewModel : ObservableObject
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             _log($"Saving settings failed: {e.Message}");
-            ErrorText = Strings.Format("Error_Save", e.Message);
+            ShowNotice(Strings.Format("Error_Save", e.Message));
         }
     }
 
@@ -361,7 +379,11 @@ public sealed partial class MainViewModel : ObservableObject
         double dt = Math.Clamp((now - _lastApply).TotalSeconds, 0, 1);
         _lastApply = now;
 
-        ErrorText = status.Error;
+        if (!string.Equals(_audioError, status.Error, StringComparison.Ordinal))
+        {
+            _audioError = status.Error;
+            OnPropertyChanged(nameof(ErrorText));
+        }
         UpdateDevices(status.Devices);
         _lastMixer = status.Mixer;
         if (!IsUiVisible) return;

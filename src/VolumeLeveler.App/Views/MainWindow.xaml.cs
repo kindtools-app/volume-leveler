@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Interop;
@@ -97,11 +97,11 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _viewModel.ErrorText = Strings.Format("Error_OpenFolder", ex.Message);
+            _viewModel.ShowNotice(Strings.Format("Error_OpenFolder", ex.Message));
             return;
         }
 
-        if (!Shell.Open(_viewModel.DataDirectory)) _viewModel.ErrorText = Strings.Format("Error_OpenFolder", _viewModel.DataDirectory);
+        if (!Shell.Open(_viewModel.DataDirectory)) _viewModel.ShowNotice(Strings.Format("Error_OpenFolder", _viewModel.DataDirectory));
     }
 
     private void OnOpenLog(object sender, RoutedEventArgs e)
