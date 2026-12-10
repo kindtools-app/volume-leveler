@@ -58,6 +58,27 @@ public sealed class MixerCore : IDisposable
     private double _lastJournalError = double.NegativeInfinity;
     private bool _disposed;
 
+    /// <summary>Kindtools apps that play only short feedback sounds: their sessions are not shown or leveled.</summary>
+    public static readonly IReadOnlySet<string> KindtoolsExecutables =
+        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "VolumeLeveler.exe", "QuickPair.exe" };
+
+    /// <summary>Ignored sessions are looked at again after this long (cheap; keeps the code free of a second list).</summary>
+    private const double IgnoredSessionRecheckSeconds = 60;
+
+    private static bool IsKindtoolsSession(IAudioSession handle, string? exePath)
+    {
+        try
+        {
+            if (handle.ProcessId == Environment.ProcessId) return true;
+            string? name = exePath is not null ? Path.GetFileName(exePath) : handle.ProcessName is { } p ? p + ".exe" : null;
+            return name is not null && KindtoolsExecutables.Contains(name);
+        }
+        catch (Exception)
+        {
+            return false; // the session died meanwhile: the next refresh sorts it out
+        }
+    }
+
     public MixerCore(IAudioSessionSource source, AppSettings settings, VolumeJournal journal, Action<string>? log = null)
     {
         _source = source ?? throw new ArgumentNullException(nameof(source));
@@ -289,6 +310,14 @@ public sealed class MixerCore : IDisposable
         {
             _log?.Invoke($"Skipping session that failed during setup: {e.Message}");
             _failedUntil[id] = _now + FailedSessionBackoffSeconds;
+            DisposeQuietly(handle);
+            return null;
+        }
+
+        if (!isSystem && IsKindtoolsSession(handle, exePath))
+        {
+            // Our own volume sound and Quick Pair's: feedback sounds at the volume the user just set, never leveled.
+            _failedUntil[id] = _now + IgnoredSessionRecheckSeconds;
             DisposeQuietly(handle);
             return null;
         }

@@ -26,6 +26,7 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
+    <Resource Include="Assets\volume-soft.wav" />
     <!-- Shown in the About window, readable offline. -->
     <Resource Include="..\..\LICENSE" Link="Assets\LICENSE.txt" />
     <Resource Include="..\..\PRIVACY.md" Link="Assets\PRIVACY.md" />

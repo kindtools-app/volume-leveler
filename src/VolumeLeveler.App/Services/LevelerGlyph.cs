@@ -14,9 +14,10 @@ internal static class LevelerGlyph
 
     /// <summary>
     /// Draws the mark at <paramref name="size"/> pixels. Small sizes are drawn large and scaled down, which keeps
-    /// the stroke even at 16 px. <paramref name="dot"/> recolors (and slightly enlarges) the dot.
+    /// the stroke even at 16 px. <paramref name="dot"/> recolors (and slightly enlarges) the dot. <paramref name="paused"/>
+    /// adds an amber pause badge in the lower right corner (leveling paused).
     /// </summary>
-    public static Bitmap Render(int size, Color color, Color? dot = null)
+    public static Bitmap Render(int size, Color color, Color? dot = null, bool paused = false)
     {
         const int Large = 256;
         using var large = new Bitmap(Large, Large);
@@ -26,6 +27,7 @@ internal static class LevelerGlyph
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
             Draw(g, Large, color, dot);
+            if (paused) DrawPauseBadge(g, Large);
         }
 
         var bitmap = new Bitmap(size, size);
@@ -48,4 +50,26 @@ internal static class LevelerGlyph
         using var brush = new SolidBrush(dot ?? color);
         g.FillEllipse(brush, DotX * u - r, DotY * u - r, 2 * r, 2 * r);
     }
+
+    /// <summary>Amber rounded square with two dark bars: readable on light and dark taskbars.</summary>
+    private static void DrawPauseBadge(Graphics g, float u)
+    {
+        float x = 0.50f * u, y = 0.50f * u, s = 0.50f * u, radius = 0.10f * u;
+        using var path = new GraphicsPath();
+        path.AddArc(x, y, 2 * radius, 2 * radius, 180, 90);
+        path.AddArc(x + s - 2 * radius, y, 2 * radius, 2 * radius, 270, 90);
+        path.AddArc(x + s - 2 * radius, y + s - 2 * radius, 2 * radius, 2 * radius, 0, 90);
+        path.AddArc(x, y + s - 2 * radius, 2 * radius, 2 * radius, 90, 90);
+        path.CloseFigure();
+        using var fill = new SolidBrush(PauseColor);
+        g.FillPath(fill, path);
+        using var bars = new SolidBrush(Color.FromArgb(0x1A, 0x1A, 0x1A));
+        float barW = 0.085f * u, barH = 0.26f * u, gap = 0.075f * u;
+        float top = y + (s - barH) / 2, left = x + (s - 2 * barW - gap) / 2;
+        g.FillRectangle(bars, left, top, barW, barH);
+        g.FillRectangle(bars, left + barW + gap, top, barW, barH);
+    }
+
+    /// <summary>The paused state's color (tray badge, window banner icon).</summary>
+    public static readonly Color PauseColor = Color.FromArgb(0xFF, 0xC8, 0x3D);
 }

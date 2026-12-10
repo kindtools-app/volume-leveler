@@ -79,12 +79,20 @@
   <data name="Main_AutoLevelingTip" xml:space="preserve"><value>Turns the automatic leveler on or off for all apps. The mixer works either way.</value></data>
   <data name="Main_OutputDevice" xml:space="preserve"><value>Output device</value></data>
   <data name="Main_OutputDeviceTip" xml:space="preserve"><value>The output device whose apps are shown and leveled</value></data>
+  <data name="Main_Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Main_PauseTip" xml:space="preserve"><value>Pauses leveling until you resume it. Apps play at your own volumes; the mixer keeps working.</value></data>
+  <data name="Main_Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="Main_ResumeTip" xml:space="preserve"><value>Resumes automatic leveling.</value></data>
   <data name="Main_Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="Menu_About" xml:space="preserve"><value>About Volume Leveler</value></data>
   <data name="Menu_Exit" xml:space="preserve"><value>Exit</value></data>
   <data name="Menu_Open" xml:space="preserve"><value>Open Volume Leveler</value></data>
+  <data name="Menu_Pause" xml:space="preserve"><value>Pause leveling</value></data>
+  <data name="Menu_Resume" xml:space="preserve"><value>Resume leveling</value></data>
   <data name="Menu_Settings" xml:space="preserve"><value>Settings…</value></data>
   <data name="Menu_VolumeMixer" xml:space="preserve"><value>Windows volume mixer</value></data>
+  <data name="Paused_Text" xml:space="preserve"><value>Apps play at your own volumes. The sliders still work.</value></data>
+  <data name="Paused_Title" xml:space="preserve"><value>Leveling paused.</value></data>
   <data name="Settings_About" xml:space="preserve"><value>About</value></data>
   <data name="Settings_AboutButton" xml:space="preserve"><value>About Volume Leveler</value></data>
   <data name="Settings_CheckUpdates" xml:space="preserve"><value>Check for updates automatically</value></data>
@@ -118,15 +126,17 @@
   <data name="Settings_TargetHint" xml:space="preserve"><value>Every leveled app is steered toward this loudness, measured from the app's own audio before its volume.</value></data>
   <data name="Settings_Theme" xml:space="preserve"><value>Theme</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>System follows the Windows app mode.</value></data>
+  <data name="Settings_VolumeSound" xml:space="preserve"><value>Soft sound after a volume change</value></data>
+  <data name="Settings_VolumeSoundHint" xml:space="preserve"><value>Plays when you let go of an app's volume slider.</value></data>
   <data name="Startup_ByPolicy" xml:space="preserve"><value>Start-up is controlled by your organization's policy.</value></data>
   <data name="Startup_DisabledByUser" xml:space="preserve"><value>Start-up was turned off in Task Manager. Turn it back on there: Task Manager → Startup apps → Kindtools Volume Leveler.</value></data>
   <data name="Startup_TaskMissing" xml:space="preserve"><value>This copy of Volume Leveler can't start with Windows.</value></data>
   <data name="Status_Leveling" xml:space="preserve"><value>Leveled apps: {0} · playing: {1} · target {2}</value></data>
-  <data name="Status_Off" xml:space="preserve"><value>Automatic leveling is off. The mixer still works.</value></data>
+  <data name="Status_Off" xml:space="preserve"><value>Leveling is paused. Click Resume to level again.</value></data>
   <data name="Status_Target" xml:space="preserve"><value>Target {0}</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>Dark</value></data>
   <data name="Theme_Light" xml:space="preserve"><value>Light</value></data>
   <data name="Theme_System" xml:space="preserve"><value>System</value></data>
-  <data name="Tray_Off" xml:space="preserve"><value>Volume Leveler: leveling off</value></data>
+  <data name="Tray_Off" xml:space="preserve"><value>Volume Leveler: paused</value></data>
   <data name="Tray_On" xml:space="preserve"><value>Volume Leveler: leveling on</value></data>
 </root>

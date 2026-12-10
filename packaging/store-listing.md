@@ -13,6 +13,8 @@ Same for every language:
 - **Privacy policy** (Properties): https://github.com/kindtools-app/volume-leveler/blob/main/PRIVACY.md
 - **Support contact:** https://github.com/kindtools-app/volume-leveler/issues
 
+**Version 1.2.0 in the Store:** the *What's new* texts below cover 1.2.0 (Pause / Resume and the soft volume sound).
+
 ---
 
 ## English (en-us)
@@ -23,10 +25,8 @@ Keeps every app at the same loudness, automatically: no more videos that blast o
 
 **What's new in this version**
 
-• Per-app rules now survive app updates (Discord, Slack and other apps that install each version in a new folder).
-• Less CPU and battery use in the background.
-• New setting: show your apps in Kindtools Quick Pair. Read-only, only on this computer; nothing goes over the network.
-• Messages stay on screen until you read them, the Start with Windows switch no longer makes the window hang, and app names are cleaner.
+• New Pause / Resume button: leveling stays paused until you resume it, also after a restart. Your own volumes play meanwhile, and the window and the tray icon clearly show the paused state. Middle-click the tray icon to pause or resume.
+• A soft sound after you change an app's volume (can be turned off in Settings).
 
 **Description**
 
@@ -81,10 +81,8 @@ Każda aplikacja gra równie głośno, automatycznie: koniec z ryczącymi filmam
 
 **What's new in this version**
 
-• Reguły dla aplikacji przetrwają ich aktualizację (Discord, Slack i inne aplikacje, które każdą wersję instalują w nowym folderze).
-• Mniejsze zużycie procesora i baterii w tle.
-• Nowe ustawienie: pokazuj moje aplikacje w Kindtools Quick Pair. Tylko podgląd, tylko na tym komputerze; nic nie wychodzi do sieci.
-• Komunikaty zostają na ekranie, dopóki ich nie przeczytasz, przełącznik Uruchamiaj z Windows nie zawiesza już okna, a nazwy aplikacji są czytelniejsze.
+• Nowy przycisk Wstrzymaj / Wznów: wyrównywanie pozostaje wstrzymane, dopóki go nie wznowisz, także po restarcie. W tym czasie grają Twoje własne głośności, a okno i ikona w zasobniku wyraźnie pokazują pauzę. Kliknięcie środkowym przyciskiem na ikonie wstrzymuje lub wznawia.
+• Cichy, miękki dźwięk po zmianie głośności aplikacji (można go wyłączyć w Ustawieniach).
 
 **Description**
 
@@ -139,10 +137,8 @@ Hält jede App automatisch gleich laut: keine plärrenden Videos und keine kaum 
 
 **What's new in this version**
 
-• Regeln pro App bleiben nach App-Updates erhalten (Discord, Slack und andere Apps, die jede Version in einen neuen Ordner installieren).
-• Weniger CPU- und Akkuverbrauch im Hintergrund.
-• Neue Einstellung: meine Apps in Kindtools Quick Pair anzeigen. Nur Anzeige, nur auf diesem PC; nichts geht ins Netz.
-• Meldungen bleiben sichtbar, bis Sie sie gelesen haben, der Schalter „Mit Windows starten“ lässt das Fenster nicht mehr hängen, und App-Namen sind sauberer.
+• Neue Schaltfläche Pausieren / Fortsetzen: Der Ausgleich bleibt pausiert, bis Sie ihn fortsetzen, auch nach einem Neustart. Solange spielen Ihre eigenen Lautstärken, und Fenster und Taskleistensymbol zeigen die Pause deutlich an. Mittelklick auf das Symbol pausiert oder setzt fort.
+• Ein sanfter Ton, nachdem Sie die Lautstärke einer App geändert haben (in den Einstellungen abschaltbar).
 
 **Description**
 
@@ -197,10 +193,8 @@ Toutes vos applis au même volume, automatiquement : fini les vidéos qui hurlen
 
 **What's new in this version**
 
-• Les règles par application résistent aux mises à jour des applications (Discord, Slack et autres applications qui installent chaque version dans un nouveau dossier).
-• Moins de processeur et de batterie en arrière-plan.
-• Nouveau paramètre : afficher mes applications dans Kindtools Quick Pair. En lecture seule, uniquement sur cet ordinateur ; rien ne passe par le réseau.
-• Les messages restent affichés jusqu’à ce que vous les lisiez, l’option Démarrer avec Windows ne fige plus la fenêtre et les noms d’applications sont plus propres.
+• Nouveau bouton Pause / Reprendre : le nivellement reste en pause jusqu’à ce que vous le repreniez, même après un redémarrage. Vos propres volumes sont alors utilisés, et la fenêtre comme l’icône de la zone de notification indiquent clairement la pause. Un clic du milieu sur l’icône met en pause ou reprend.
+• Un son doux après un changement de volume d’une application (désactivable dans les Paramètres).
 
 **Description**
 
@@ -255,10 +249,8 @@ Todas tus apps al mismo volumen, automáticamente: se acabaron los vídeos atron
 
 **What's new in this version**
 
-• Las reglas por aplicación se conservan tras actualizar las aplicaciones (Discord, Slack y otras que instalan cada versión en una carpeta nueva).
-• Menos uso de CPU y batería en segundo plano.
-• Nuevo ajuste: mostrar mis aplicaciones en Kindtools Quick Pair. Solo lectura, solo en este equipo; nada sale a la red.
-• Los mensajes se quedan en pantalla hasta que los lees, la opción Iniciar con Windows ya no bloquea la ventana y los nombres de las aplicaciones son más limpios.
+• Nuevo botón Pausar / Reanudar: la nivelación queda en pausa hasta que la reanudes, también tras reiniciar. Mientras tanto suenan tus propios volúmenes, y la ventana y el icono de la bandeja muestran claramente la pausa. Un clic central en el icono pausa o reanuda.
+• Un sonido suave tras cambiar el volumen de una aplicación (se puede desactivar en Configuración).
 
 **Description**
 
@@ -313,10 +305,8 @@ Ogni app allo stesso volume, automaticamente: basta video che urlano e chiamate 
 
 **What's new in this version**
 
-• Le regole per app restano valide dopo gli aggiornamenti delle app (Discord, Slack e altre app che installano ogni versione in una nuova cartella).
-• Meno uso di CPU e batteria in background.
-• Nuova impostazione: mostra le mie app in Kindtools Quick Pair. Solo lettura, solo su questo computer; niente passa in rete.
-• I messaggi restano sullo schermo finché non li leggi, l’opzione Avvia con Windows non blocca più la finestra e i nomi delle app sono più puliti.
+• Nuovo pulsante Pausa / Riprendi: il livellamento resta in pausa finché non lo riprendi, anche dopo un riavvio. Nel frattempo suonano i tuoi volumi, e la finestra e l’icona nell’area di notifica mostrano chiaramente la pausa. Un clic centrale sull’icona mette in pausa o riprende.
+• Un suono delicato dopo aver cambiato il volume di un’app (disattivabile nelle Impostazioni).
 
 **Description**
 

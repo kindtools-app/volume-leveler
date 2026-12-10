@@ -33,6 +33,22 @@ public class MixerCoreTests
     private static double Db(double v) => 20 * Math.Log10(v);
 
     [Fact]
+    public void Kindtools_feedback_sounds_are_neither_listed_nor_leveled()
+    {
+        var qp = _source.Add("qp", @"C:\Tools\Quick Pair\QuickPair.exe", pid: 7);
+        var own = _source.Add("own", @"C:\Somewhere\Leveler-renamed.exe", pid: Environment.ProcessId);
+        _source.Add("s1", Player, pid: 1);
+        float qpVolume = qp.Volume, ownVolume = own.Volume;
+        using var core = NewCore();
+
+        var snap = RunFor(core, 2);
+
+        Assert.Single(snap.Apps, a => !a.IsSystemSounds);
+        Assert.Equal(qpVolume, qp.Volume);
+        Assert.Equal(ownVolume, own.Volume);
+    }
+
+    [Fact]
     public void Sessions_of_the_same_executable_are_grouped_into_one_app()
     {
         var a = _source.Add("s1", Player, pid: 1);

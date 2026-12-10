@@ -69,12 +69,51 @@
                    RenderOptions.BitmapScalingMode="HighQuality" />
             <TextBlock Grid.Column="1" Style="{StaticResource Text.Header}" FontFamily="{StaticResource Font.Display}"
                        Text="Volume Leveler" FontSize="20" VerticalAlignment="Center" Margin="10,0,12,0" />
-            <CheckBox Grid.Column="2" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Margin="0,0,10,0"
-                      IsChecked="{Binding LevelingEnabled}"
-                      AutomationProperties.Name="{svc:Tr Main_AutoLeveling}"
-                      ToolTip="{svc:Tr Main_AutoLevelingTip}">
-                <TextBlock Style="{StaticResource Text.Base}" Text="{svc:Tr Main_AutoLeveling}" />
-            </CheckBox>
+            <!-- Pause / Resume: "Pause" is a quiet button while leveling runs, "Resume" an accent button while paused -->
+            <Button Grid.Column="2" VerticalAlignment="Center" Margin="0,0,10,0" Command="{Binding TogglePauseCommand}"
+                    AutomationProperties.HelpText="{svc:Tr Main_PauseTip}">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource Button.Standard}">
+                        <Setter Property="ToolTip" Value="{svc:Tr Main_PauseTip}" />
+                        <Setter Property="AutomationProperties.Name" Value="{svc:Tr Main_Pause}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsPaused}" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}" />
+                                <Setter Property="ToolTip" Value="{svc:Tr Main_ResumeTip}" />
+                                <Setter Property="AutomationProperties.Name" Value="{svc:Tr Main_Resume}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock FontFamily="{StaticResource Font.Icons}" FontSize="12" VerticalAlignment="Center" Margin="0,1,7,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="&#xE769;" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPaused}" Value="True">
+                                        <Setter Property="Text" Value="&#xE768;" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock VerticalAlignment="Center" FontWeight="SemiBold">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="{svc:Tr Main_Pause}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPaused}" Value="True">
+                                        <Setter Property="Text" Value="{svc:Tr Main_Resume}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+            </Button>
             <ToggleButton Grid.Column="3" Style="{StaticResource ToggleButton.Icon}" Content="&#xE713;"
                           IsChecked="{Binding IsSettingsOpen}"
                           AutomationProperties.Name="{svc:Tr Main_Settings}" ToolTip="{svc:Tr Main_Settings}" />
@@ -92,13 +131,39 @@
                       ToolTip="{svc:Tr Main_OutputDeviceTip}" />
         </Grid>
 
-        <!-- Notice banner -->
-        <Border Grid.Row="2" CornerRadius="6" Padding="12,8" Margin="0,0,0,8"
-                Background="{DynamicResource Brush.Notice}"
-                Visibility="{Binding ErrorText, Converter={StaticResource NotEmptyToVisibility}}">
-            <TextBlock Style="{StaticResource Label}" Text="{Binding ErrorText}" Foreground="{DynamicResource Brush.NoticeText}"
-                       AutomationProperties.LiveSetting="Polite" />
-        </Border>
+        <StackPanel Grid.Row="2">
+            <!-- Paused banner -->
+            <Border CornerRadius="6" Padding="12,8" Margin="0,0,0,8" Background="{DynamicResource Brush.Notice}"
+                    Visibility="{Binding IsPaused, Converter={StaticResource BoolToVis}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="20" Height="20" CornerRadius="4" Background="#FFC83D" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock FontFamily="{StaticResource Font.Icons}" FontSize="11" Text="&#xE769;" Foreground="#1A1A1A"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource Label}" FontWeight="SemiBold" Text="{svc:Tr Paused_Title}"
+                                   Foreground="{DynamicResource Brush.NoticeText}" AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock Style="{StaticResource Label}" Text="{svc:Tr Paused_Text}" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource Brush.NoticeText}" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Style="{StaticResource Button.Link}" Content="{svc:Tr Main_Resume}" VerticalAlignment="Center"
+                            Margin="12,0,0,0" Command="{Binding TogglePauseCommand}" />
+                </Grid>
+            </Border>
+
+            <!-- Notice banner -->
+            <Border CornerRadius="6" Padding="12,8" Margin="0,0,0,8"
+                    Background="{DynamicResource Brush.Notice}"
+                    Visibility="{Binding ErrorText, Converter={StaticResource NotEmptyToVisibility}}">
+                <TextBlock Style="{StaticResource Label}" Text="{Binding ErrorText}" Foreground="{DynamicResource Brush.NoticeText}"
+                           AutomationProperties.LiveSetting="Polite" />
+            </Border>
+        </StackPanel>
 
         <!-- Mixer -->
         <Grid Grid.Row="3" Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
@@ -182,12 +247,23 @@
                                         </Button>
                                         <Slider Grid.Column="1" Style="{StaticResource Slider.Volume}" VerticalAlignment="Center"
                                                 Value="{Binding VolumePercent}" IsSnapToTickEnabled="True" TickFrequency="1"
+                                                svc:VolumeSound.PlayOnChange="True"
                                                 AutomationProperties.Name="{Binding VolumeName}"
                                                 ToolTip="{svc:Tr App_VolumeTip}" />
                                         <TextBlock Grid.Column="2" Style="{StaticResource Value}" Text="{Binding VolumeText}" />
-                                        <CheckBox Grid.Column="3" Style="{StaticResource ToggleSwitch}" Margin="16,0,0,0" VerticalAlignment="Center"
+                                        <CheckBox Grid.Column="3" Margin="16,0,0,0" VerticalAlignment="Center"
                                                   IsChecked="{Binding LevelingEnabled}" ToolTip="{svc:Tr App_LevelTip}"
                                                   AutomationProperties.Name="{svc:Tr App_LevelTip}">
+                                            <CheckBox.Style>
+                                                <!-- Paused: the per-app switches fade (they still work and apply after Resume) -->
+                                                <Style TargetType="CheckBox" BasedOn="{StaticResource ToggleSwitch}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding DataContext.IsPaused, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                                            <Setter Property="Opacity" Value="0.45" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </CheckBox.Style>
                                             <TextBlock Style="{StaticResource Text.Secondary}" Text="{svc:Tr App_Level}" />
                                         </CheckBox>
                                         <ToggleButton Grid.Column="4" Style="{StaticResource ToggleButton.Icon}" Content="&#xE712;" Margin="6,0,-6,0"
@@ -355,6 +431,14 @@
                 <Border Style="{StaticResource Card}">
                     <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CloseToTray}">
                         <TextBlock Style="{StaticResource Label}" Text="{svc:Tr Settings_CloseToTray}" />
+                    </CheckBox>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding VolumeSound}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Label}" Text="{svc:Tr Settings_VolumeSound}" />
+                            <TextBlock Style="{StaticResource Hint}" Text="{svc:Tr Settings_VolumeSoundHint}" />
+                        </StackPanel>
                     </CheckBox>
                 </Border>
                 <Border Style="{StaticResource Card}">

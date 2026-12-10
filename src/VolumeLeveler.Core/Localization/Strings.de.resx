@@ -79,12 +79,20 @@
   <data name="Main_AutoLevelingTip" xml:space="preserve"><value>Schaltet den automatischen Ausgleich für alle Apps ein oder aus. Der Mixer funktioniert in beiden Fällen.</value></data>
   <data name="Main_OutputDevice" xml:space="preserve"><value>Ausgabegerät</value></data>
   <data name="Main_OutputDeviceTip" xml:space="preserve"><value>Das Ausgabegerät, dessen Apps angezeigt und ausgeglichen werden</value></data>
+  <data name="Main_Pause" xml:space="preserve"><value>Pausieren</value></data>
+  <data name="Main_PauseTip" xml:space="preserve"><value>Pausiert den Ausgleich, bis Sie ihn fortsetzen. Apps spielen mit Ihren eigenen Lautstärken, der Mixer funktioniert weiter.</value></data>
+  <data name="Main_Resume" xml:space="preserve"><value>Fortsetzen</value></data>
+  <data name="Main_ResumeTip" xml:space="preserve"><value>Setzt den automatischen Ausgleich fort.</value></data>
   <data name="Main_Settings" xml:space="preserve"><value>Einstellungen</value></data>
   <data name="Menu_About" xml:space="preserve"><value>Über Volume Leveler</value></data>
   <data name="Menu_Exit" xml:space="preserve"><value>Beenden</value></data>
   <data name="Menu_Open" xml:space="preserve"><value>Volume Leveler öffnen</value></data>
+  <data name="Menu_Pause" xml:space="preserve"><value>Ausgleich pausieren</value></data>
+  <data name="Menu_Resume" xml:space="preserve"><value>Ausgleich fortsetzen</value></data>
   <data name="Menu_Settings" xml:space="preserve"><value>Einstellungen…</value></data>
   <data name="Menu_VolumeMixer" xml:space="preserve"><value>Windows-Lautstärkemixer</value></data>
+  <data name="Paused_Text" xml:space="preserve"><value>Apps spielen mit Ihren eigenen Lautstärken. Die Regler funktionieren weiter.</value></data>
+  <data name="Paused_Title" xml:space="preserve"><value>Ausgleich pausiert.</value></data>
   <data name="Settings_About" xml:space="preserve"><value>Info</value></data>
   <data name="Settings_AboutButton" xml:space="preserve"><value>Über Volume Leveler</value></data>
   <data name="Settings_CheckUpdates" xml:space="preserve"><value>Automatisch nach Updates suchen</value></data>
@@ -118,15 +126,17 @@
   <data name="Settings_TargetHint" xml:space="preserve"><value>Jede ausgeglichene App wird auf diese Lautheit gebracht, gemessen am eigenen Audio der App vor ihrer Lautstärke.</value></data>
   <data name="Settings_Theme" xml:space="preserve"><value>Design</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>„System“ folgt dem App-Modus von Windows.</value></data>
+  <data name="Settings_VolumeSound" xml:space="preserve"><value>Sanfter Ton nach einer Lautstärkeänderung</value></data>
+  <data name="Settings_VolumeSoundHint" xml:space="preserve"><value>Ertönt, wenn Sie den Lautstärkeregler einer App loslassen.</value></data>
   <data name="Startup_ByPolicy" xml:space="preserve"><value>Der Autostart wird durch eine Richtlinie Ihrer Organisation gesteuert.</value></data>
   <data name="Startup_DisabledByUser" xml:space="preserve"><value>Der Autostart wurde im Task-Manager deaktiviert. Aktivieren Sie ihn dort wieder: Task-Manager → Autostart-Apps → Kindtools Volume Leveler.</value></data>
   <data name="Startup_TaskMissing" xml:space="preserve"><value>Diese Kopie von Volume Leveler kann nicht mit Windows starten.</value></data>
   <data name="Status_Leveling" xml:space="preserve"><value>Ausgeglichene Apps: {0} · aktiv: {1} · Ziel {2}</value></data>
-  <data name="Status_Off" xml:space="preserve"><value>Der automatische Ausgleich ist aus. Der Mixer funktioniert weiterhin.</value></data>
+  <data name="Status_Off" xml:space="preserve"><value>Der Ausgleich ist pausiert. Klicken Sie auf „Fortsetzen“, um wieder auszugleichen.</value></data>
   <data name="Status_Target" xml:space="preserve"><value>Ziel {0}</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>Dunkel</value></data>
   <data name="Theme_Light" xml:space="preserve"><value>Hell</value></data>
   <data name="Theme_System" xml:space="preserve"><value>System</value></data>
-  <data name="Tray_Off" xml:space="preserve"><value>Volume Leveler: Ausgleich aus</value></data>
+  <data name="Tray_Off" xml:space="preserve"><value>Volume Leveler: pausiert</value></data>
   <data name="Tray_On" xml:space="preserve"><value>Volume Leveler: Ausgleich an</value></data>
 </root>

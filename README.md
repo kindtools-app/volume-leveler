@@ -20,7 +20,9 @@ Free, no ads, no tracking. By [Kindtools](https://kindtools-app.github.io) · [S
 - **Per-app rules.** Leveling on/off, voice mode, a custom target, or excluding an app. Rules are remembered by executable path.
 - **Your volumes are always given back.** They are restored when you turn leveling off, when an app stops playing, when you exit, and even after a crash (see below).
 - **Device picker.** Follow the Windows default output device or pick one. Default-device changes and unplugged devices are handled.
-- **Runs in the background.** Tray icon (a "V") with an accent dot while leveling is on. Its right-click menu: open, settings, automatic leveling, start with Windows, the Windows volume mixer, Ko-fi, About and Exit.
+- **Pause / Resume.** One button pauses leveling until you resume it (also across restarts); meanwhile apps play at your own volumes and an amber "Leveling paused" bar shows it. Middle-click the tray icon does the same.
+- **Soft volume sound.** A short, quiet sound after you let go of an app's volume slider, at the volume you just set (Settings → General; original sound made by `tools/make-sound.py`).
+- **Runs in the background.** Tray icon (a "V") with an accent dot while leveling runs, faded with an amber pause badge while paused. Its right-click menu: open, settings, pause/resume leveling, start with Windows, the Windows volume mixer, Ko-fi, About and Exit.
 - **Theme:** follows Windows light/dark and the accent color, or pick light or dark in Settings.
 - **Languages:** English, Polish, German, French, Spanish and Italian. The Windows display language is used by default; Settings → Language switches immediately.
 - **About window** (tray menu → *About*, or Settings → About): version and edition, update check, Ko-fi, license and privacy policy (both readable offline).
@@ -88,7 +90,7 @@ Using it:
 
 - Closing the window keeps the app running in the notification area; use the tray menu → **Exit** to quit. You can turn this off in Settings.
 - **⋯** on an app shows voice chat mode, a custom target, and **Exclude**. Excluded apps can be re-included in Settings.
-- Settings cover the target loudness, max boost, max cut, silence gate, leveling new apps automatically, start with Windows, close to tray, theme, language and the update check.
+- Settings cover the target loudness, max boost, max cut, silence gate, leveling new apps automatically, start with Windows, close to tray, the volume sound, theme, language and the update check.
 - **Start with Windows** (off by default): the exe writes to `HKCU\…\Run` with `--minimized`; if you move the exe, the entry follows it on the next start. Running from a USB stick, leave it off. The Store version uses a Windows startup task instead (Task Manager → Startup apps).
 
 Command-line options:
@@ -122,7 +124,7 @@ Texts live in `tools\strings\strings_table.py` (all six languages side by side);
 | `src/VolumeLeveler.Core` (`net10.0`) | Leveling engine (`LevelingChannel`), the mixer state machine (`MixerCore`: tracking, grouping, writing, restoring, journal), settings and rules, JSON persistence, data location, update check, localized strings. No Windows APIs. |
 | `src/VolumeLeveler.Audio` (`net10.0-windows`) | Hand-written WASAPI COM interop (`IMMDeviceEnumerator`, `IAudioSessionManager2`, `IAudioSessionControl2`, `ISimpleAudioVolume`, `IAudioMeterInformation`, notifications), plus `AudioWorker`: one dedicated MTA thread that owns every COM object. |
 | `src/VolumeLeveler.App` (`net10.0-windows10.0.19041.0`, WPF) | MVVM UI (CommunityToolkit.Mvvm), Kindtools theme following Windows, tray icon, About window, single instance, startup registration (Run key or Store startup task), demo mode. |
-| `tests/VolumeLeveler.Tests` (xUnit) | 124 tests. They cover convergence, limits, attack/release timing, no pumping on silence, voice mode, sessions appearing, dying and duplicating, multiple sessions per exe, external changes, restore paths, the crash journal, device switching, handle leaks, Unicode paths such as `C:\Users\Łucja\…`, the data location, the update check and that every translation has every text. |
+| `tests/VolumeLeveler.Tests` (xUnit) | 141 tests. They cover convergence, limits, attack/release timing, no pumping on silence, voice mode, sessions appearing, dying and duplicating, multiple sessions per exe, external changes, restore paths, the crash journal, device switching, handle leaks, Unicode paths such as `C:\Users\Łucja\…`, the data location, the update check and that every translation has every text. |
 
 ### Threading model
 

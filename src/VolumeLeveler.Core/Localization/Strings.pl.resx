@@ -79,12 +79,20 @@
   <data name="Main_AutoLevelingTip" xml:space="preserve"><value>Włącza lub wyłącza automatyczne wyrównywanie dla wszystkich aplikacji. Mikser działa w obu przypadkach.</value></data>
   <data name="Main_OutputDevice" xml:space="preserve"><value>Urządzenie wyjściowe</value></data>
   <data name="Main_OutputDeviceTip" xml:space="preserve"><value>Urządzenie, którego aplikacje są pokazywane i wyrównywane</value></data>
+  <data name="Main_Pause" xml:space="preserve"><value>Wstrzymaj</value></data>
+  <data name="Main_PauseTip" xml:space="preserve"><value>Wstrzymuje wyrównywanie do czasu wznowienia. Aplikacje grają z Twoimi własnymi głośnościami, mikser nadal działa.</value></data>
+  <data name="Main_Resume" xml:space="preserve"><value>Wznów</value></data>
+  <data name="Main_ResumeTip" xml:space="preserve"><value>Wznawia automatyczne wyrównywanie.</value></data>
   <data name="Main_Settings" xml:space="preserve"><value>Ustawienia</value></data>
   <data name="Menu_About" xml:space="preserve"><value>O programie Volume Leveler</value></data>
   <data name="Menu_Exit" xml:space="preserve"><value>Zakończ</value></data>
   <data name="Menu_Open" xml:space="preserve"><value>Otwórz Volume Leveler</value></data>
+  <data name="Menu_Pause" xml:space="preserve"><value>Wstrzymaj wyrównywanie</value></data>
+  <data name="Menu_Resume" xml:space="preserve"><value>Wznów wyrównywanie</value></data>
   <data name="Menu_Settings" xml:space="preserve"><value>Ustawienia…</value></data>
   <data name="Menu_VolumeMixer" xml:space="preserve"><value>Mikser głośności Windows</value></data>
+  <data name="Paused_Text" xml:space="preserve"><value>Aplikacje grają z Twoimi własnymi głośnościami. Suwaki nadal działają.</value></data>
+  <data name="Paused_Title" xml:space="preserve"><value>Wyrównywanie wstrzymane.</value></data>
   <data name="Settings_About" xml:space="preserve"><value>Informacje</value></data>
   <data name="Settings_AboutButton" xml:space="preserve"><value>O programie</value></data>
   <data name="Settings_CheckUpdates" xml:space="preserve"><value>Automatycznie sprawdzaj aktualizacje</value></data>
@@ -118,15 +126,17 @@
   <data name="Settings_TargetHint" xml:space="preserve"><value>Każda wyrównywana aplikacja jest prowadzona do tej głośności, mierzonej z dźwięku samej aplikacji, przed jej suwakiem.</value></data>
   <data name="Settings_Theme" xml:space="preserve"><value>Motyw</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>Systemowy dopasowuje się do trybu aplikacji Windows.</value></data>
+  <data name="Settings_VolumeSound" xml:space="preserve"><value>Cichy dźwięk po zmianie głośności</value></data>
+  <data name="Settings_VolumeSoundHint" xml:space="preserve"><value>Gra, gdy puścisz suwak głośności aplikacji.</value></data>
   <data name="Startup_ByPolicy" xml:space="preserve"><value>Autostartem zarządzają zasady Twojej organizacji.</value></data>
   <data name="Startup_DisabledByUser" xml:space="preserve"><value>Autostart wyłączono w Menedżerze zadań. Włącz go tam: Menedżer zadań → Aplikacje autostartu → Kindtools Volume Leveler.</value></data>
   <data name="Startup_TaskMissing" xml:space="preserve"><value>Ta kopia Volume Leveler nie może uruchamiać się z Windows.</value></data>
   <data name="Status_Leveling" xml:space="preserve"><value>Wyrównywane aplikacje: {0} · grają: {1} · cel {2}</value></data>
-  <data name="Status_Off" xml:space="preserve"><value>Automatyczne wyrównywanie jest wyłączone. Mikser nadal działa.</value></data>
+  <data name="Status_Off" xml:space="preserve"><value>Wyrównywanie wstrzymane. Kliknij „Wznów”, aby znowu wyrównywać.</value></data>
   <data name="Status_Target" xml:space="preserve"><value>Cel {0}</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>Ciemny</value></data>
   <data name="Theme_Light" xml:space="preserve"><value>Jasny</value></data>
   <data name="Theme_System" xml:space="preserve"><value>Systemowy</value></data>
-  <data name="Tray_Off" xml:space="preserve"><value>Volume Leveler: wyrównywanie wyłączone</value></data>
+  <data name="Tray_Off" xml:space="preserve"><value>Volume Leveler: wstrzymane</value></data>
   <data name="Tray_On" xml:space="preserve"><value>Volume Leveler: wyrównywanie włączone</value></data>
 </root>

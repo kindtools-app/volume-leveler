@@ -5,7 +5,8 @@ namespace VolumeLeveler.Services;
 
 /// <summary>
 /// Notification-area icon. The Volume Leveler mark is rendered at the taskbar's DPI in white or black to match the
-/// taskbar theme, with an accent dot while leveling is on (dimmed while it is off). The menu is a themed WPF context
+/// taskbar theme, with an accent dot while leveling is on (faded, with an amber pause badge, while paused). The menu
+/// is a themed WPF context
 /// menu owned by the app. WinForms re-adds the icon after Explorer restarts. Create and use on the UI thread.
 /// </summary>
 internal sealed class TrayIcon : IDisposable
@@ -26,6 +27,7 @@ internal sealed class TrayIcon : IDisposable
         {
             if (e.Button == Forms.MouseButtons.Left) LeftClick?.Invoke(this, EventArgs.Empty);
             else if (e.Button == Forms.MouseButtons.Right) RightClick?.Invoke(this, EventArgs.Empty);
+            else if (e.Button == Forms.MouseButtons.Middle) MiddleClick?.Invoke(this, EventArgs.Empty);
         };
         _notifyIcon.BalloonTipClicked += (_, _) => TakeBalloonAction()?.Invoke();
         _notifyIcon.BalloonTipClosed += (_, _) => TakeBalloonAction();
@@ -35,6 +37,9 @@ internal sealed class TrayIcon : IDisposable
     public event EventHandler? LeftClick;
 
     public event EventHandler? RightClick;
+
+    /// <summary>Middle click: pause or resume leveling.</summary>
+    public event EventHandler? MiddleClick;
 
     public void Show() => _notifyIcon.Visible = true;
 
@@ -89,9 +94,9 @@ internal sealed class TrayIcon : IDisposable
         var color = _lightTaskbar ? Color.FromArgb(0x1A, 0x1A, 0x1A) : Color.White;
         Color? dot = null;
         if (_leveling) dot = _lightTaskbar ? Color.FromArgb(0x00, 0x5F, 0xB8) : Color.FromArgb(0x60, 0xCD, 0xFF);
-        else color = Color.FromArgb(0x80, color); // leveling off: the mark fades
+        else color = Color.FromArgb(0x80, color); // paused: the mark fades and gets the pause badge
 
-        using var bitmap = LevelerGlyph.Render(size, color, dot);
+        using var bitmap = LevelerGlyph.Render(size, color, dot, paused: !_leveling);
 
         // Swap first, then free the old HICON (the shell may still be drawing it).
         var oldIcon = _icon;

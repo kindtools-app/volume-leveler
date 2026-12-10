@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Net.Http;
 using System.Reflection;
 using System.Windows;
@@ -191,6 +191,7 @@ public partial class App : Application
         _tray = new TrayIcon(ThemeManager.IsTaskbarLight);
         _tray.LeftClick += (_, _) => ShowMainWindow();
         _tray.RightClick += (_, _) => ShowTrayMenu();
+        _tray.MiddleClick += (_, _) => _viewModel?.TogglePauseCommand.Execute(null);
         _tray.Show();
         UpdateTray();
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
@@ -240,6 +241,7 @@ public partial class App : Application
         foreach (var (option, show) in !_demo ? [] : new (string, Func<Window?>)[]
         {
             ("--render-main", () => { _window.Show(); return _window; }),
+            ("--render-main-paused", () => { _viewModel.LevelingEnabled = false; _window.Show(); return _window; }),
             ("--render-settings", () => { _viewModel.IsSettingsOpen = true; _window.Show(); return _window; }),
             ("--render-about", () => { ShowAbout(); return _aboutWindow; }),
 #if UPDATE_TEST
@@ -408,9 +410,8 @@ public partial class App : Application
         menu.Items.Add(MenuItem(Strings.Get("Menu_Open"), ShowMainWindow, bold: true));
         menu.Items.Add(MenuItem(Strings.Get("Menu_Settings"), ShowSettings));
         menu.Items.Add(new Separator());
-        var leveling = MenuItem(Strings.Get("Main_AutoLeveling"), () => _viewModel.LevelingEnabled = !_viewModel.LevelingEnabled);
-        leveling.IsChecked = _viewModel.LevelingEnabled;
-        menu.Items.Add(leveling);
+        bool paused = _viewModel.IsPaused;
+        menu.Items.Add(MenuItem(Strings.Get(paused ? "Menu_Resume" : "Menu_Pause"), () => _viewModel.TogglePauseCommand.Execute(null)));
         var startup = MenuItem(Strings.Get("Settings_StartWithWindows"), () => _viewModel.StartWithWindows = !_viewModel.StartWithWindows);
         startup.IsChecked = _viewModel.StartWithWindows;
         menu.Items.Add(startup);

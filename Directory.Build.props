@@ -10,10 +10,10 @@
     <NoWarn>$(NoWarn);CA1309;CA1822</NoWarn>
     <Deterministic>true</Deterministic>
     <NeutralLanguage>en</NeutralLanguage>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Company>Kindtools</Company>
     <Product>Kindtools Volume Leveler</Product>
-    <Copyright>© 2026 Kindtools. PolyForm Strict License 1.0.0.</Copyright>
+    <Copyright>? 2026 Kindtools. PolyForm Strict License 1.0.0.</Copyright>
   </PropertyGroup>
   <!-- Local end-to-end test builds of the self-update only (dotnet publish -p:UpdateTest=true); never released. -->
   <PropertyGroup Condition="'$(UpdateTest)' == 'true'">

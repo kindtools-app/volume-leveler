@@ -26,6 +26,9 @@ public sealed record AppSettings
     /// <summary>Closing the window keeps the app running in the notification area.</summary>
     public bool CloseToTray { get; init; } = true;
 
+    /// <summary>A soft sound plays after the user releases an app's volume slider.</summary>
+    public bool VolumeSound { get; init; } = true;
+
     public IReadOnlyList<AppRule> Rules { get; init; } = [];
 
     /// <summary>The "still running in the notification area" balloon was shown once; it is not repeated.</summary>

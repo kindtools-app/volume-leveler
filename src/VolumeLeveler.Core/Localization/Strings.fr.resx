@@ -79,12 +79,20 @@
   <data name="Main_AutoLevelingTip" xml:space="preserve"><value>Active ou désactive le nivellement automatique pour toutes les applications. Le mélangeur fonctionne dans les deux cas.</value></data>
   <data name="Main_OutputDevice" xml:space="preserve"><value>Périphérique de sortie</value></data>
   <data name="Main_OutputDeviceTip" xml:space="preserve"><value>Le périphérique de sortie dont les applications sont affichées et nivelées</value></data>
+  <data name="Main_Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Main_PauseTip" xml:space="preserve"><value>Met le nivellement en pause jusqu’à ce que vous le repreniez. Les applications jouent à vos propres volumes ; le mélangeur fonctionne toujours.</value></data>
+  <data name="Main_Resume" xml:space="preserve"><value>Reprendre</value></data>
+  <data name="Main_ResumeTip" xml:space="preserve"><value>Reprend le nivellement automatique.</value></data>
   <data name="Main_Settings" xml:space="preserve"><value>Paramètres</value></data>
   <data name="Menu_About" xml:space="preserve"><value>À propos de Volume Leveler</value></data>
   <data name="Menu_Exit" xml:space="preserve"><value>Quitter</value></data>
   <data name="Menu_Open" xml:space="preserve"><value>Ouvrir Volume Leveler</value></data>
+  <data name="Menu_Pause" xml:space="preserve"><value>Mettre le nivellement en pause</value></data>
+  <data name="Menu_Resume" xml:space="preserve"><value>Reprendre le nivellement</value></data>
   <data name="Menu_Settings" xml:space="preserve"><value>Paramètres…</value></data>
   <data name="Menu_VolumeMixer" xml:space="preserve"><value>Mélangeur de volume de Windows</value></data>
+  <data name="Paused_Text" xml:space="preserve"><value>Les applications jouent à vos propres volumes. Les curseurs fonctionnent toujours.</value></data>
+  <data name="Paused_Title" xml:space="preserve"><value>Nivellement en pause.</value></data>
   <data name="Settings_About" xml:space="preserve"><value>À propos</value></data>
   <data name="Settings_AboutButton" xml:space="preserve"><value>À propos</value></data>
   <data name="Settings_CheckUpdates" xml:space="preserve"><value>Rechercher automatiquement les mises à jour</value></data>
@@ -118,15 +126,17 @@
   <data name="Settings_TargetHint" xml:space="preserve"><value>Chaque application nivelée est amenée vers cette intensité, mesurée sur son propre son, avant son volume.</value></data>
   <data name="Settings_Theme" xml:space="preserve"><value>Thème</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>« Système » suit le mode des applications de Windows.</value></data>
+  <data name="Settings_VolumeSound" xml:space="preserve"><value>Son doux après un changement de volume</value></data>
+  <data name="Settings_VolumeSoundHint" xml:space="preserve"><value>Retentit lorsque vous relâchez le curseur de volume d’une application.</value></data>
   <data name="Startup_ByPolicy" xml:space="preserve"><value>Le démarrage est géré par une stratégie de votre organisation.</value></data>
   <data name="Startup_DisabledByUser" xml:space="preserve"><value>Le démarrage a été désactivé dans le Gestionnaire des tâches. Réactivez-le là : Gestionnaire des tâches → Applications de démarrage → Kindtools Volume Leveler.</value></data>
   <data name="Startup_TaskMissing" xml:space="preserve"><value>Cette copie de Volume Leveler ne peut pas démarrer avec Windows.</value></data>
   <data name="Status_Leveling" xml:space="preserve"><value>Applications nivelées : {0} · en lecture : {1} · cible {2}</value></data>
-  <data name="Status_Off" xml:space="preserve"><value>Le nivellement automatique est désactivé. Le mélangeur fonctionne toujours.</value></data>
+  <data name="Status_Off" xml:space="preserve"><value>Le nivellement est en pause. Cliquez sur « Reprendre » pour niveler à nouveau.</value></data>
   <data name="Status_Target" xml:space="preserve"><value>Cible {0}</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>Sombre</value></data>
   <data name="Theme_Light" xml:space="preserve"><value>Clair</value></data>
   <data name="Theme_System" xml:space="preserve"><value>Système</value></data>
-  <data name="Tray_Off" xml:space="preserve"><value>Volume Leveler : nivellement désactivé</value></data>
+  <data name="Tray_Off" xml:space="preserve"><value>Volume Leveler : en pause</value></data>
   <data name="Tray_On" xml:space="preserve"><value>Volume Leveler : nivellement activé</value></data>
 </root>

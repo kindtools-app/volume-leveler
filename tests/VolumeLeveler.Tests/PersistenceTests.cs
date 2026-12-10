@@ -39,6 +39,25 @@ public class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Pause_and_volume_sound_survive_a_restart()
+    {
+        // 1.2: a pause lasts until the user resumes, also across restarts; the volume sound can be turned off.
+        var store = new SettingsStore(_dir.File("settings.json"));
+        Assert.True(store.Load().VolumeSound);
+        store.Save(new AppSettings { LevelingEnabled = false, VolumeSound = false });
+        var loaded = new SettingsStore(_dir.File("settings.json")).Load();
+        Assert.False(loaded.LevelingEnabled);
+        Assert.False(loaded.VolumeSound);
+    }
+
+    [Fact]
+    public void Settings_from_1_1_turn_the_volume_sound_on()
+    {
+        File.WriteAllText(_dir.File("settings.json"), """{ "Version": 1, "LevelingEnabled": true }""");
+        Assert.True(new SettingsStore(_dir.File("settings.json")).Load().VolumeSound);
+    }
+
+    [Fact]
     public void Round_trip_preserves_rules_and_unicode_paths()
     {
         const string path = @"C:\Users\Łucja\Programy\Gra Żółw\gra.exe";

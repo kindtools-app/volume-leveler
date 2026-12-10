@@ -66,6 +66,7 @@ public sealed partial class MainViewModel : ObservableObject
     public MainViewModel(AppSettings settings, SettingsStore? store, IMixerController mixer, IStartupRegistration startup, IconCache icons, Action<string> log)
     {
         _settings = settings;
+        Services.VolumeSound.Enabled = settings.VolumeSound;
         _store = store;
         Mixer = mixer;
         _startup = startup;
@@ -158,6 +159,19 @@ public sealed partial class MainViewModel : ObservableObject
     {
         get => _settings.LevelingEnabled;
         set => Update(s => s with { LevelingEnabled = value });
+    }
+
+    /// <summary>Leveling is paused until the user resumes it (also across restarts): apps play at their own volumes.</summary>
+    public bool IsPaused => !_settings.LevelingEnabled;
+
+    [RelayCommand]
+    private void TogglePause() => LevelingEnabled = !LevelingEnabled;
+
+    /// <summary>Play the soft Volume Leveler sound after the user releases an app's volume slider.</summary>
+    public bool VolumeSound
+    {
+        get => _settings.VolumeSound;
+        set => Update(s => s with { VolumeSound = value });
     }
 
     public double TargetDb
@@ -322,6 +336,9 @@ public sealed partial class MainViewModel : ObservableObject
         _saveTimer.Start();
 
         OnPropertyChanged(nameof(LevelingEnabled));
+        OnPropertyChanged(nameof(IsPaused));
+        OnPropertyChanged(nameof(VolumeSound));
+        Services.VolumeSound.Enabled = updated.VolumeSound;
         OnPropertyChanged(nameof(TargetDb));
         OnPropertyChanged(nameof(MaxBoostDb));
         OnPropertyChanged(nameof(MaxCutDb));

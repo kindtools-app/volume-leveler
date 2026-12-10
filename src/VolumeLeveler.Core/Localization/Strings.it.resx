@@ -79,12 +79,20 @@
   <data name="Main_AutoLevelingTip" xml:space="preserve"><value>Attiva o disattiva il livellamento automatico per tutte le app. Il mixer funziona in ogni caso.</value></data>
   <data name="Main_OutputDevice" xml:space="preserve"><value>Dispositivo di uscita</value></data>
   <data name="Main_OutputDeviceTip" xml:space="preserve"><value>Il dispositivo di uscita di cui vengono mostrate e livellate le app</value></data>
+  <data name="Main_Pause" xml:space="preserve"><value>Pausa</value></data>
+  <data name="Main_PauseTip" xml:space="preserve"><value>Mette in pausa il livellamento finché non lo riprendi. Le app suonano ai tuoi volumi; il mixer continua a funzionare.</value></data>
+  <data name="Main_Resume" xml:space="preserve"><value>Riprendi</value></data>
+  <data name="Main_ResumeTip" xml:space="preserve"><value>Riprende il livellamento automatico.</value></data>
   <data name="Main_Settings" xml:space="preserve"><value>Impostazioni</value></data>
   <data name="Menu_About" xml:space="preserve"><value>Informazioni su Volume Leveler</value></data>
   <data name="Menu_Exit" xml:space="preserve"><value>Esci</value></data>
   <data name="Menu_Open" xml:space="preserve"><value>Apri Volume Leveler</value></data>
+  <data name="Menu_Pause" xml:space="preserve"><value>Metti in pausa il livellamento</value></data>
+  <data name="Menu_Resume" xml:space="preserve"><value>Riprendi il livellamento</value></data>
   <data name="Menu_Settings" xml:space="preserve"><value>Impostazioni…</value></data>
   <data name="Menu_VolumeMixer" xml:space="preserve"><value>Mixer volume di Windows</value></data>
+  <data name="Paused_Text" xml:space="preserve"><value>Le app suonano ai tuoi volumi. I cursori funzionano ancora.</value></data>
+  <data name="Paused_Title" xml:space="preserve"><value>Livellamento in pausa.</value></data>
   <data name="Settings_About" xml:space="preserve"><value>Informazioni</value></data>
   <data name="Settings_AboutButton" xml:space="preserve"><value>Informazioni</value></data>
   <data name="Settings_CheckUpdates" xml:space="preserve"><value>Cerca aggiornamenti automaticamente</value></data>
@@ -118,15 +126,17 @@
   <data name="Settings_TargetHint" xml:space="preserve"><value>Ogni app livellata viene portata verso questo volume, misurato sull’audio dell’app prima del suo cursore.</value></data>
   <data name="Settings_Theme" xml:space="preserve"><value>Tema</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>«Sistema» segue la modalità app di Windows.</value></data>
+  <data name="Settings_VolumeSound" xml:space="preserve"><value>Suono delicato dopo una modifica del volume</value></data>
+  <data name="Settings_VolumeSoundHint" xml:space="preserve"><value>Suona quando rilasci il cursore del volume di un’app.</value></data>
   <data name="Startup_ByPolicy" xml:space="preserve"><value>L’avvio è gestito da un criterio della tua organizzazione.</value></data>
   <data name="Startup_DisabledByUser" xml:space="preserve"><value>L’avvio è stato disattivato in Gestione attività. Riattivalo lì: Gestione attività → App di avvio → Kindtools Volume Leveler.</value></data>
   <data name="Startup_TaskMissing" xml:space="preserve"><value>Questa copia di Volume Leveler non può avviarsi con Windows.</value></data>
   <data name="Status_Leveling" xml:space="preserve"><value>App livellate: {0} · in riproduzione: {1} · obiettivo {2}</value></data>
-  <data name="Status_Off" xml:space="preserve"><value>Il livellamento automatico è disattivato. Il mixer funziona comunque.</value></data>
+  <data name="Status_Off" xml:space="preserve"><value>Il livellamento è in pausa. Fai clic su «Riprendi» per livellare di nuovo.</value></data>
   <data name="Status_Target" xml:space="preserve"><value>Obiettivo {0}</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>Scuro</value></data>
   <data name="Theme_Light" xml:space="preserve"><value>Chiaro</value></data>
   <data name="Theme_System" xml:space="preserve"><value>Sistema</value></data>
-  <data name="Tray_Off" xml:space="preserve"><value>Volume Leveler: livellamento disattivato</value></data>
+  <data name="Tray_Off" xml:space="preserve"><value>Volume Leveler: in pausa</value></data>
   <data name="Tray_On" xml:space="preserve"><value>Volume Leveler: livellamento attivo</value></data>
 </root>
