@@ -114,7 +114,7 @@ public class MixerCoreTests
         s.Peak = 0;
         RunFor(core, MixerCore.InactiveRestoreDelaySeconds / 2);
         Assert.True(s.Volume < 0.5f, "should not restore immediately (stream restarts are common)");
-        RunFor(core, MixerCore.InactiveRestoreDelaySeconds);
+        RunFor(core, MixerCore.InactiveRestoreDelaySeconds / 2 + MixerCore.ReturnSeconds + 0.1);
         Assert.Equal(1f, s.Volume, 4);
 
         // Playing again: the remembered gain is applied right away, no full-volume blast.
@@ -220,7 +220,7 @@ public class MixerCoreTests
     }
 
     [Fact]
-    public void Excluding_an_app_restores_its_manual_volume()
+    public void Excluding_an_app_returns_it_gently_then_leaves_it_alone()
     {
         var s = _source.Add("s1", Player, peak: (float)Lin(-3), volume: 0.9f);
         using var core = NewCore();
@@ -228,6 +228,10 @@ public class MixerCoreTests
         Assert.True(s.Volume < 0.5f);
 
         core.ApplySettings(new AppSettings().WithRule(new AppRule { AppKey = Player, Excluded = true }));
+        Assert.True(s.Volume < 0.5f); // no instant jump
+        RunFor(core, 0.5);
+        Assert.True(s.Volume > 0.2f && s.Volume < 0.89f);
+        RunFor(core, 0.6);
         Assert.Equal(0.9f, s.Volume, 4);
         int writes = s.Writes.Count;
         RunFor(core, 5);
@@ -236,14 +240,20 @@ public class MixerCoreTests
     }
 
     [Fact]
-    public void Disabling_leveling_globally_restores_manual_volumes()
+    public void Disabling_leveling_globally_returns_volumes_gently_over_a_second()
     {
         var s = _source.Add("s1", Player, peak: (float)Lin(-3), volume: 0.9f);
         using var core = NewCore();
         RunFor(core, 10);
+        float reduced = s.Volume;
         core.ApplySettings(new AppSettings { LevelingEnabled = false });
         RunFor(core, Dt);
-        Assert.Equal(0.9f, s.Volume, 4);
+        Assert.True(s.Volume < 0.5f * (reduced + 0.9f)); // one tick moves only a little
+        Assert.Equal(1, _journal.Count); // still below manual: the journal entry stays
+        RunFor(core, 0.5);
+        Assert.True(s.Volume > reduced && s.Volume < 0.89f);
+        RunFor(core, 0.6);
+        Assert.Equal(0.9f, s.Volume, 5);
         Assert.Equal(0, _journal.Count);
     }
 
@@ -256,7 +266,8 @@ public class MixerCoreTests
         RunFor(core, 10);
         Assert.True(a.Volume < 0.9f && b.Volume < 0.4f);
 
-        core.Dispose();
+        core.ApplySettings(new AppSettings { LevelingEnabled = false });
+        core.Dispose(); // instant, even with a gentle return pending
 
         Assert.Equal(0.9f, a.Volume, 4);
         Assert.Equal(0.4f, b.Volume, 4);
@@ -337,7 +348,7 @@ public class MixerCoreTests
         var again = _source.Add("s1b", Player, peak: 0f, volume: s.Volume);
         again.State = SessionState.Inactive;
         core.RequestRefresh();
-        var snap = RunFor(core, 2);
+        var snap = RunFor(core, 3);
         Assert.Equal(0.8f, snap.Apps.Single().ManualVolume, 4);
         Assert.Equal(0.8f, again.Volume, 4);
     }

@@ -39,6 +39,9 @@ public sealed class MixerCore : IDisposable
     /// <summary>A session that failed is ignored for this long before it may be tracked again (prevents retry/log storms).</summary>
     public const double FailedSessionBackoffSeconds = 5.0;
 
+    /// <summary>When leveling stops applying to an app (pause, rule off, excluded, idle), its volume returns over about this long.</summary>
+    public const double ReturnSeconds = 1.0;
+
     private const float Epsilon = 0.0005f;
 
     private readonly IAudioSessionSource _source;
@@ -108,7 +111,10 @@ public sealed class MixerCore : IDisposable
             bool wasExcluded = app.Rule.Excluded;
             app.Rule = _settings.RuleFor(app.Key, app.DisplayName);
             app.Parameters = _settings.ParametersFor(app.Rule);
-            if (app.Rule.Excluded && !wasExcluded) RestoreApp(app);
+            // A newly excluded app first returns gently to its manual volume (see Tick).
+            if (app.Rule.Excluded && !wasExcluded) app.PendingExclusion = app.Factor < 1 - Epsilon;
+            if (!app.Rule.Excluded) app.PendingExclusion = false;
+            if (app.Rule.Excluded && !wasExcluded && !app.PendingExclusion) RestoreApp(app);
             RemoveAppIfEmpty(app);
         }
     }
@@ -165,6 +171,24 @@ public sealed class MixerCore : IDisposable
             ReadSessions(app);
             if (RemoveAppIfEmpty(app)) continue;
 
+            if (app.Rule.Excluded && app.PendingExclusion)
+            {
+                app.IsActive = app.Sessions.Exists(s => s.State == SessionState.Active);
+                app.InputPeak = MaxInputPeak(app, out _);
+                app.IsLeveling = false;
+                DetectExternalChange(app);
+                AdvanceReturn(app, dt);
+                app.Applied = app.ManualVolume * (float)app.Factor;
+                WriteVolumes(app);
+                if (app.Factor >= 1)
+                {
+                    app.PendingExclusion = false;
+                    RestoreApp(app);
+                }
+                RemoveAppIfEmpty(app);
+                continue;
+            }
+
             if (app.Rule.Excluded)
             {
                 // Never touched — except to undo a reduction an earlier (crashed) run left behind.
@@ -201,7 +225,7 @@ public sealed class MixerCore : IDisposable
     {
         foreach (var app in _apps.Values.ToList())
         {
-            if (!app.Rule.Excluded) RestoreApp(app);
+            if (!app.Rule.Excluded || app.PendingExclusion) RestoreApp(app); // instant: exit must not wait
         }
         foreach (var s in _sessions.Values) DisposeQuietly(s.Handle);
         _sessions.Clear();
@@ -501,9 +525,43 @@ public sealed class MixerCore : IDisposable
         }
 
         bool restoreBecauseIdle = !active && now - app.InactiveSince >= InactiveRestoreDelaySeconds;
-        app.Factor = leveling && !restoreBecauseIdle ? LevelingChannel.VolumeFactor(app.Channel.GainDb, app.Parameters) : 1.0;
+        if (leveling && !restoreBecauseIdle)
+        {
+            // Leveling resumed in the middle of a return: continue from the current volume, no jump.
+            if (app.ReturnStepDb is not null && app.Factor < 1 && !double.IsNaN(app.Channel.GainDb))
+                app.Channel.SetGain(Decibels.FromLinear(app.Factor) + app.Parameters.MaxBoostDb, app.Parameters);
+            app.ReturnStepDb = null;
+            app.Factor = LevelingChannel.VolumeFactor(app.Channel.GainDb, app.Parameters);
+        }
+        else
+        {
+            AdvanceReturn(app, dt);
+        }
         app.Applied = app.ManualVolume * (float)app.Factor;
         app.IsLeveling = leveling;
+    }
+
+    /// <summary>Moves the app's factor up to 1 linearly in dB so the whole return takes about <see cref="ReturnSeconds"/>.</summary>
+    private static void AdvanceReturn(TrackedApp app, double dt)
+    {
+        if (app.Factor >= 1 - 1e-6)
+        {
+            app.Factor = 1;
+            app.ReturnStepDb = null;
+            return;
+        }
+        double db = Math.Max(Decibels.FromLinear(app.Factor), -60);
+        app.ReturnStepDb ??= -db / ReturnSeconds; // dB per second, fixed at the start of the return
+        db += app.ReturnStepDb.Value * dt;
+        if (db >= -0.01)
+        {
+            app.Factor = 1;
+            app.ReturnStepDb = null;
+        }
+        else
+        {
+            app.Factor = Decibels.ToLinear(db);
+        }
     }
 
     private double MaxInputPeak(TrackedApp app, out bool known)
@@ -683,7 +741,8 @@ public sealed class MixerCore : IDisposable
             int c = string.Compare(a.DisplayName, b.DisplayName, StringComparison.CurrentCultureIgnoreCase);
             return c != 0 ? c : string.Compare(a.Key, b.Key, StringComparison.OrdinalIgnoreCase);
         });
-        return new MixerSnapshot(_deviceId, _settings.LevelingEnabled, apps);
+        bool returning = _apps.Values.Any(a => a.ReturnStepDb is not null || a.PendingExclusion);
+        return new MixerSnapshot(_deviceId, _settings.LevelingEnabled, apps, returning);
     }
 
     // ---------------------------------------------------------------- helpers
@@ -735,6 +794,12 @@ public sealed class MixerCore : IDisposable
         public bool IsActive { get; set; }
         public bool IsLeveling { get; set; }
         public bool NeedsWrite { get; set; }
+
+        /// <summary>dB per second of a gentle return in progress; null when not returning.</summary>
+        public double? ReturnStepDb { get; set; }
+
+        /// <summary>Excluded, but still returning gently to the manual volume before it is left alone.</summary>
+        public bool PendingExclusion { get; set; }
         public double? InactiveSince { get; set; }
         public double NextRestoreAttempt { get; set; } = double.NegativeInfinity;
 

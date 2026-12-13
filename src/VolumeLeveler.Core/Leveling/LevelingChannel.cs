@@ -94,6 +94,13 @@ public sealed class LevelingChannel
         return GainDb;
     }
 
+    /// <summary>Sets the gain directly (leveling resumed mid-return: start from the volume now playing).</summary>
+    public void SetGain(double gainDb, LevelerParameters p)
+    {
+        ArgumentNullException.ThrowIfNull(p);
+        if (double.IsFinite(gainDb)) GainDb = Math.Clamp(gainDb, -p.MaxCutDb, p.MaxBoostDb);
+    }
+
     /// <summary>One-pole smoothing coefficient: fraction of the remaining distance covered in <paramref name="dt"/>.</summary>
     internal static double Coefficient(double dt, double timeConstant) =>
         timeConstant <= 0 ? 1.0 : 1.0 - Math.Exp(-dt / timeConstant);

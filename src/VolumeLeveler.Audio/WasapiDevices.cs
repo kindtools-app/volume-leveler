@@ -98,6 +98,16 @@ internal sealed class WasapiDeviceManager : IDisposable
         return WasapiSessionSource.Create(def, wake);
     }
 
+    /// <summary>Opens exactly this device if it is active (no fallback); null otherwise.</summary>
+    public WasapiSessionSource? OpenExact(string deviceId, Action wake)
+    {
+        if (Enumerator.GetDevice(deviceId, out var d) < 0 || d is null) return null;
+        if (d.GetState(out uint state) >= 0 && state == CoreAudioConstants.DEVICE_STATE_ACTIVE)
+            return WasapiSessionSource.Create(d, wake); // takes ownership
+        WasapiSession.ReleaseQuietly(d);
+        return null;
+    }
+
     internal static string? GetFriendlyName(IMMDevice device)
     {
         if (device.OpenPropertyStore(CoreAudioConstants.STGM_READ, out var store) < 0 || store is null) return null;

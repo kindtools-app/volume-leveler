@@ -22,7 +22,7 @@ public sealed record AppSnapshot(
     AppRule Rule);
 
 /// <summary>Immutable state of the mixer after one tick.</summary>
-public sealed record MixerSnapshot(string DeviceId, bool LevelingEnabled, IReadOnlyList<AppSnapshot> Apps)
+public sealed record MixerSnapshot(string DeviceId, bool LevelingEnabled, IReadOnlyList<AppSnapshot> Apps, bool Returning = false)
 {
     public static MixerSnapshot Empty { get; } = new("", false, []);
 }

@@ -16,7 +16,7 @@ public static class TickPolicy
     public static TimeSpan IntervalFor(MixerSnapshot snapshot, bool windowVisible)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
-        if (windowVisible) return Fast;
+        if (windowVisible || snapshot.Returning) return Fast; // a gentle return needs smooth steps
         bool work = snapshot.LevelingEnabled && snapshot.Apps.Any(a => a.IsActive && a.IsLeveling);
         return work ? Fast : Idle;
     }

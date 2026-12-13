@@ -39,8 +39,10 @@ public sealed class AudioWorker : IMixerController, IDisposable
 
     // Worker-thread state.
     private WasapiDeviceManager? _devices;
-    private WasapiSessionSource? _source;
-    private MixerCore? _core;
+    // One source + mixer per active output device: every device is leveled at once, the settings'
+    // DeviceId only picks which one the UI shows (switching never restores or forgets anything).
+    private readonly Dictionary<string, DeviceMixer> _mixers = new(StringComparer.Ordinal);
+    private DeviceMixer? _shown;
     private IReadOnlyList<AudioDeviceInfo> _deviceList = [];
     private string? _error;
 
@@ -76,16 +78,15 @@ public sealed class AudioWorker : IMixerController, IDisposable
         ArgumentNullException.ThrowIfNull(settings);
         Enqueue(() =>
         {
-            bool deviceChanged = !string.Equals(settings.DeviceId, _settings.DeviceId, StringComparison.Ordinal);
             _settings = settings;
-            if (deviceChanged) OpenDevice();
-            else _core?.ApplySettings(settings);
+            foreach (var m in _mixers.Values) m.Core.ApplySettings(settings);
+            ChooseShown();
         });
     }
 
-    public void SetManualVolume(string appKey, float volume) => Enqueue(() => _core?.SetManualVolume(appKey, volume));
+    public void SetManualVolume(string appKey, float volume) => Enqueue(() => _shown?.Core.SetManualVolume(appKey, volume));
 
-    public void SetMuted(string appKey, bool muted) => Enqueue(() => _core?.SetMuted(appKey, muted));
+    public void SetMuted(string appKey, bool muted) => Enqueue(() => _shown?.Core.SetMuted(appKey, muted));
 
     /// <summary>
     /// Restores every app's volume and stops the thread. Returns false if the worker did not finish
@@ -142,40 +143,33 @@ public sealed class AudioWorker : IMixerController, IDisposable
                     if (_devices is null && tickStart >= nextRetry)
                     {
                         _devices = new WasapiDeviceManager(SafeWake);
-                        _deviceList = _devices.GetDevices();
-                        OpenDevice();
+                        SyncDevices();
                     }
 
                     RunCommands();
 
                     if (_devices is not null)
                     {
-                        bool defaultChanged = _devices.ConsumeDefaultChanged();
-                        bool devicesChanged = _devices.ConsumeDevicesChanged();
-                        if (devicesChanged || defaultChanged) _deviceList = _devices.GetDevices();
-
-                        // Also "following the default" while the chosen device is missing and we fell back to it.
-                        bool followsDefault = _settings.DeviceId is null || _source is null || _source.DeviceId != _settings.DeviceId;
-                        bool sourceDead = false;
-                        if (tickStart - lastDeviceCheck >= DeviceCheckInterval)
+                        bool changed = _devices.ConsumeDefaultChanged() | _devices.ConsumeDevicesChanged();
+                        if (!changed && tickStart - lastDeviceCheck >= DeviceCheckInterval)
                         {
                             lastDeviceCheck = tickStart;
-                            sourceDead = _source is null || !_source.IsDeviceActive();
+                            changed = _mixers.Count == 0 || _mixers.Values.Any(m => !m.Source.IsDeviceActive());
                         }
-
-                        bool wrongDevice = _source is not null && _settings.DeviceId is { } wanted && wanted != _source.DeviceId
-                                           && _deviceList.Any(d => d.Id == wanted);
-                        if ((defaultChanged && followsDefault) || sourceDead || wrongDevice || (devicesChanged && _source is not null && !_source.IsDeviceActive()))
-                        {
-                            OpenDevice();
-                        }
-
-                        if (_source?.ConsumeSessionCreated() == true) _core?.RequestRefresh();
+                        if (changed) SyncDevices();
                     }
 
-                    var snapshot = _core?.Tick(clock.Elapsed.TotalSeconds) ?? MixerSnapshot.Empty;
-                    Publish(snapshot);
-                    interval = TickPolicy.IntervalFor(snapshot, _windowVisible);
+                    interval = TickPolicy.Idle;
+                    double now = clock.Elapsed.TotalSeconds;
+                    foreach (var m in _mixers.Values)
+                    {
+                        if (m.Source.ConsumeSessionCreated()) m.Core.RequestRefresh();
+                        m.Last = m.Core.Tick(now);
+                        var wanted = TickPolicy.IntervalFor(m.Last, _windowVisible);
+                        if (wanted < interval) interval = wanted;
+                    }
+                    if (_mixers.Count == 0) interval = TickPolicy.IntervalFor(MixerSnapshot.Empty, _windowVisible);
+                    Publish(_shown?.Last ?? MixerSnapshot.Empty);
                 }
                 catch (Exception e)
                 {
@@ -183,7 +177,7 @@ public sealed class AudioWorker : IMixerController, IDisposable
                     // and rebuild after a short pause instead of crashing the app.
                     _log($"Audio worker error: {e}");
                     _error = Strings.Get("Audio_ErrorRetrying");
-                    CloseDevice(restore: true);
+                    CloseAll();
                     DisposeDevices();
                     nextRetry = clock.Elapsed + RetryInterval;
                     Publish(MixerSnapshot.Empty);
@@ -197,7 +191,7 @@ public sealed class AudioWorker : IMixerController, IDisposable
         {
             // Run any remaining commands (e.g. a last manual-volume change), then restore.
             try { RunCommands(); } catch (Exception e) { _log($"Command failed during shutdown: {e.Message}"); }
-            CloseDevice(restore: true);
+            CloseAll();
             DisposeDevices();
         }
     }
@@ -217,37 +211,60 @@ public sealed class AudioWorker : IMixerController, IDisposable
         }
     }
 
-    private void OpenDevice()
+    /// <summary>Opens a mixer for every new active device and closes (restores) those that are gone.</summary>
+    private void SyncDevices()
     {
-        CloseDevice(restore: true);
         if (_devices is null) return;
-        _source = _devices.Open(_settings.DeviceId, SafeWake);
-        if (_source is null)
+        _deviceList = _devices.GetDevices();
+        foreach (var (id, m) in _mixers.ToList())
         {
-            _error = Strings.Get("Audio_ErrorNoDevice");
-            return;
+            if (_deviceList.Any(d => d.Id == id) && m.Source.IsDeviceActive()) continue;
+            Close(m);
+            _mixers.Remove(id);
         }
-        _error = _settings.DeviceId is { } wanted && wanted != _source.DeviceId
-            ? Strings.Get("Audio_ErrorDeviceMissing")
-            : null;
-        _core = new MixerCore(_source, _settings, _journal, _log);
-        _log($"Opened output device '{_source.DeviceName}'.");
+        foreach (var d in _deviceList)
+        {
+            if (_mixers.ContainsKey(d.Id)) continue;
+            var source = _devices.OpenExact(d.Id, SafeWake);
+            if (source is null) continue;
+            _mixers[d.Id] = new DeviceMixer(source, new MixerCore(source, _settings, _journal, _log));
+            _log($"Opened output device '{source.DeviceName}'.");
+        }
+        ChooseShown();
     }
 
-    private void CloseDevice(bool restore)
+    /// <summary>The chosen device if it is there, else the default one.</summary>
+    private void ChooseShown()
+    {
+        DeviceMixer? shown = null;
+        if (_settings.DeviceId is { } wanted) _mixers.TryGetValue(wanted, out shown);
+        if (shown is null && _deviceList.FirstOrDefault(d => d.IsDefault) is { } def) _mixers.TryGetValue(def.Id, out shown);
+        shown ??= _mixers.Values.FirstOrDefault();
+        _shown = shown;
+        _error = shown is null ? Strings.Get("Audio_ErrorNoDevice")
+            : _settings.DeviceId is { } id && id != shown.Source.DeviceId ? Strings.Get("Audio_ErrorDeviceMissing")
+            : null;
+    }
+
+    private void Close(DeviceMixer m)
     {
         try
         {
-            if (restore) _core?.ReleaseAll();
-            _core?.Dispose();
+            m.Core.ReleaseAll(); // instant restore
+            m.Core.Dispose();
         }
         catch (Exception e)
         {
             _log($"Restoring volumes failed: {e.Message}");
         }
-        _core = null;
-        try { _source?.Dispose(); } catch (Exception e) { _log($"Releasing device failed: {e.Message}"); }
-        _source = null;
+        try { m.Source.Dispose(); } catch (Exception e) { _log($"Releasing device failed: {e.Message}"); }
+    }
+
+    private void CloseAll()
+    {
+        foreach (var m in _mixers.Values) Close(m);
+        _mixers.Clear();
+        _shown = null;
     }
 
     private void DisposeDevices()
@@ -262,11 +279,18 @@ public sealed class AudioWorker : IMixerController, IDisposable
         if (handler is null) return;
         try
         {
-            handler(new AudioStatus(snapshot, _deviceList, _source?.DeviceId, _source?.DeviceName, _error));
+            handler(new AudioStatus(snapshot, _deviceList, _shown?.Source.DeviceId, _shown?.Source.DeviceName, _error));
         }
         catch (Exception e)
         {
             _log($"Status subscriber failed: {e.Message}");
         }
+    }
+
+    private sealed class DeviceMixer(WasapiSessionSource source, MixerCore core)
+    {
+        public WasapiSessionSource Source { get; } = source;
+        public MixerCore Core { get; } = core;
+        public MixerSnapshot Last { get; set; } = MixerSnapshot.Empty;
     }
 }

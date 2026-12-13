@@ -13,7 +13,7 @@ Same for every language:
 - **Privacy policy** (Properties): https://github.com/kindtools-app/volume-leveler/blob/main/PRIVACY.md
 - **Support contact:** https://github.com/kindtools-app/volume-leveler/issues
 
-**Version 1.2.0 in the Store:** the *What's new* texts below cover 1.2.0 (Pause / Resume and the soft volume sound).
+**Version 1.2.1 in the Store:** the *What's new* texts below cover 1.2.1 (device switch fix, all devices, gentle return) and 1.2.0 (Pause / Resume, soft volume sound).
 
 ---
 
@@ -25,6 +25,7 @@ Keeps every app at the same loudness, automatically: no more videos that blast o
 
 **What's new in this version**
 
+• Fixed a short loud burst when switching the output device. Leveling now works on all output devices at once; the device list chooses which device's apps you see. Volume returns gently when you pause leveling.
 • New Pause / Resume button: leveling stays paused until you resume it, also after a restart. Your own volumes play meanwhile, and the window and the tray icon clearly show the paused state. Middle-click the tray icon to pause or resume.
 • A soft sound after you change an app's volume (can be turned off in Settings).
 
@@ -81,6 +82,7 @@ Każda aplikacja gra równie głośno, automatycznie: koniec z ryczącymi filmam
 
 **What's new in this version**
 
+• Naprawiono krótki, głośny szum przy przełączaniu urządzenia wyjściowego. Wyrównywanie działa teraz na wszystkich urządzeniach wyjściowych naraz; lista urządzeń wybiera, czyje aplikacje widzisz. Po wstrzymaniu wyrównywania głośność wraca łagodnie.
 • Nowy przycisk Wstrzymaj / Wznów: wyrównywanie pozostaje wstrzymane, dopóki go nie wznowisz, także po restarcie. W tym czasie grają Twoje własne głośności, a okno i ikona w zasobniku wyraźnie pokazują pauzę. Kliknięcie środkowym przyciskiem na ikonie wstrzymuje lub wznawia.
 • Cichy, miękki dźwięk po zmianie głośności aplikacji (można go wyłączyć w Ustawieniach).
 
@@ -137,6 +139,7 @@ Hält jede App automatisch gleich laut: keine plärrenden Videos und keine kaum 
 
 **What's new in this version**
 
+• Ein kurzer lauter Ton beim Wechsel des Ausgabegeräts wurde behoben. Der Ausgleich wirkt jetzt auf allen Ausgabegeräten gleichzeitig; die Geräteliste wählt, welche Apps Sie sehen. Beim Pausieren kehrt die Lautstärke sanft zurück.
 • Neue Schaltfläche Pausieren / Fortsetzen: Der Ausgleich bleibt pausiert, bis Sie ihn fortsetzen, auch nach einem Neustart. Solange spielen Ihre eigenen Lautstärken, und Fenster und Taskleistensymbol zeigen die Pause deutlich an. Mittelklick auf das Symbol pausiert oder setzt fort.
 • Ein sanfter Ton, nachdem Sie die Lautstärke einer App geändert haben (in den Einstellungen abschaltbar).
 
@@ -193,6 +196,7 @@ Toutes vos applis au même volume, automatiquement : fini les vidéos qui hurlen
 
 **What's new in this version**
 
+• Correction d’un bref bruit fort lors du changement de périphérique de sortie. Le nivellement agit désormais sur tous les périphériques de sortie à la fois ; la liste choisit les applications affichées. Le volume revient en douceur lorsque vous mettez le nivellement en pause.
 • Nouveau bouton Pause / Reprendre : le nivellement reste en pause jusqu’à ce que vous le repreniez, même après un redémarrage. Vos propres volumes sont alors utilisés, et la fenêtre comme l’icône de la zone de notification indiquent clairement la pause. Un clic du milieu sur l’icône met en pause ou reprend.
 • Un son doux après un changement de volume d’une application (désactivable dans les Paramètres).
 
@@ -249,6 +253,7 @@ Todas tus apps al mismo volumen, automáticamente: se acabaron los vídeos atron
 
 **What's new in this version**
 
+• Corregido un breve sonido fuerte al cambiar el dispositivo de salida. La nivelación funciona ahora en todos los dispositivos de salida a la vez; la lista elige de qué dispositivo ves las aplicaciones. El volumen vuelve suavemente al pausar la nivelación.
 • Nuevo botón Pausar / Reanudar: la nivelación queda en pausa hasta que la reanudes, también tras reiniciar. Mientras tanto suenan tus propios volúmenes, y la ventana y el icono de la bandeja muestran claramente la pausa. Un clic central en el icono pausa o reanuda.
 • Un sonido suave tras cambiar el volumen de una aplicación (se puede desactivar en Configuración).
 
@@ -305,6 +310,7 @@ Ogni app allo stesso volume, automaticamente: basta video che urlano e chiamate 
 
 **What's new in this version**
 
+• Corretto un breve suono forte al cambio del dispositivo di uscita. Il livellamento ora agisce su tutti i dispositivi di uscita insieme; l’elenco sceglie di quale dispositivo vedi le app. Il volume torna dolcemente quando metti in pausa il livellamento.
 • Nuovo pulsante Pausa / Riprendi: il livellamento resta in pausa finché non lo riprendi, anche dopo un riavvio. Nel frattempo suonano i tuoi volumi, e la finestra e l’icona nell’area di notifica mostrano chiaramente la pausa. Un clic centrale sull’icona mette in pausa o riprende.
 • Un suono delicato dopo aver cambiato il volume di un’app (disattivabile nelle Impostazioni).
 
